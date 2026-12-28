@@ -1,37 +1,32 @@
 /**
  * LanguageSelector Component
- * Dropdown for selecting the app language with flag icons
- * 
- * @example
- * <LanguageSelector />
- * 
- * // Compact mode (icon only)
- * <LanguageSelector compact />
- * 
- * // With custom styling
- * <LanguageSelector className="custom-selector" />
+ * Dropdown for selecting language with flag support
  */
 
-import React, { useState, useRef, useEffect, memo } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { ChevronDown, Globe, Check } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 
 /**
- * LanguageSelector Component
+ * Language Selector Dropdown
+ * 
+ * @param {Object} props
+ * @param {string} props.variant - 'dropdown' | 'compact' | 'icon-only'
+ * @param {string} props.className - Additional CSS classes
+ * @param {boolean} props.showFlag - Show language flags
+ * @param {boolean} props.showNative - Show native language names
  */
-export const LanguageSelector = memo(({
-    compact = false,
+const LanguageSelector = ({
+    variant = 'dropdown',
     className = '',
-    dropdownPosition = 'bottom', // 'bottom' | 'top'
-    showFlags = true,
-    showLabels = true,
-    ...props
+    showFlag = true,
+    showNative = true,
 }) => {
-    const { language, languages, changeLanguage, isChangingLanguage, isRTL } = useLanguage();
+    const { language, languages, changeLanguage, isChangingLanguage, getLanguageInfo } = useLanguage();
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef(null);
 
-    // Current language info
-    const currentLang = languages[language] || { label: language, flag: '🌐' };
+    const currentLang = getLanguageInfo(language);
 
     // Close dropdown when clicking outside
     useEffect(() => {
@@ -45,257 +40,146 @@ export const LanguageSelector = memo(({
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
-    // Close dropdown on escape key
-    useEffect(() => {
-        const handleEscape = (event) => {
-            if (event.key === 'Escape') {
-                setIsOpen(false);
-            }
-        };
-
-        document.addEventListener('keydown', handleEscape);
-        return () => document.removeEventListener('keydown', handleEscape);
-    }, []);
-
-    // Handle language selection
-    const handleSelect = async (langCode) => {
-        if (langCode !== language) {
-            await changeLanguage(langCode);
-        }
+    const handleLanguageChange = async (code) => {
+        await changeLanguage(code);
         setIsOpen(false);
     };
 
+    if (variant === 'icon-only') {
+        return (
+            <div className={`relative ${className}`} ref={dropdownRef}>
+                <button
+                    onClick={() => setIsOpen(!isOpen)}
+                    className="p-2 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center"
+                    aria-label="Select language"
+                    disabled={isChangingLanguage}
+                >
+                    <Globe size={20} className={`text-gray-600 ${isChangingLanguage ? 'animate-pulse' : ''}`} />
+                </button>
+
+                {isOpen && (
+                    <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-lg shadow-xl border border-gray-100 py-2 z-50 max-h-80 overflow-y-auto">
+                        {Object.values(languages).map((lang) => (
+                            <button
+                                key={lang.code}
+                                onClick={() => handleLanguageChange(lang.code)}
+                                className={`w-full px-4 py-2.5 flex items-center gap-3 hover:bg-gray-50 transition-colors ${language === lang.code ? 'bg-primary-50' : ''
+                                    }`}
+                            >
+                                {showFlag && <span className="text-lg">{lang.flag}</span>}
+                                <div className="flex-1 text-left">
+                                    <span className="text-sm font-medium text-gray-800">
+                                        {showNative ? lang.nativeLabel : lang.label}
+                                    </span>
+                                    {showNative && (
+                                        <span className="text-xs text-gray-500 ml-2">({lang.label})</span>
+                                    )}
+                                </div>
+                                {language === lang.code && (
+                                    <Check size={16} className="text-primary" />
+                                )}
+                            </button>
+                        ))}
+                    </div>
+                )}
+            </div>
+        );
+    }
+
+    if (variant === 'compact') {
+        return (
+            <div className={`relative ${className}`} ref={dropdownRef}>
+                <button
+                    onClick={() => setIsOpen(!isOpen)}
+                    className="px-3 py-1.5 rounded-lg border border-gray-200 hover:border-primary hover:bg-primary-50 transition-colors flex items-center gap-2 text-sm"
+                    disabled={isChangingLanguage}
+                >
+                    {showFlag && <span className="text-base">{currentLang?.flag}</span>}
+                    <span className="font-medium text-gray-700">{currentLang?.label || currentLang?.code?.toUpperCase()}</span>
+                    <ChevronDown size={14} className={`text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {isOpen && (
+                    <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-100 py-2 z-50 max-h-64 overflow-y-auto">
+                        {Object.values(languages).map((lang) => (
+                            <button
+                                key={lang.code}
+                                onClick={() => handleLanguageChange(lang.code)}
+                                className={`w-full px-3 py-2 flex items-center gap-2 hover:bg-gray-50 transition-colors text-sm ${language === lang.code ? 'bg-primary-50 text-primary' : 'text-gray-700'
+                                    }`}
+                            >
+                                {showFlag && <span>{lang.flag}</span>}
+                                <span className="flex-1 text-left font-medium">{lang.label}</span>
+                                {language === lang.code && <Check size={14} />}
+                            </button>
+                        ))}
+                    </div>
+                )}
+            </div>
+        );
+    }
+
+    // Default dropdown variant
     return (
-        <div
-            ref={dropdownRef}
-            className={`language-selector ${isOpen ? 'open' : ''} ${className}`}
-            style={{ position: 'relative', display: 'inline-block' }}
-            {...props}
-        >
-            {/* Trigger Button */}
+        <div className={`relative ${className}`} ref={dropdownRef}>
             <button
-                type="button"
                 onClick={() => setIsOpen(!isOpen)}
+                className="px-4 py-2 rounded-lg border border-gray-200 hover:border-primary hover:bg-primary-50 transition-colors flex items-center gap-3 min-w-[160px]"
                 disabled={isChangingLanguage}
-                className="language-selector__trigger"
-                aria-haspopup="listbox"
-                aria-expanded={isOpen}
-                aria-label="Select language"
-                style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    padding: compact ? '8px' : '8px 12px',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px',
-                    background: 'white',
-                    cursor: 'pointer',
-                    fontSize: '14px',
-                    transition: 'all 0.2s',
-                    minWidth: compact ? 'auto' : '120px',
-                }}
             >
-                {showFlags && (
-                    <span style={{ fontSize: '18px' }}>{currentLang.flag}</span>
-                )}
-                {!compact && showLabels && (
-                    <span>{currentLang.label}</span>
-                )}
-                {!compact && (
-                    <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 12 12"
-                        fill="none"
-                        style={{
-                            marginLeft: 'auto',
-                            transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                            transition: 'transform 0.2s',
-                        }}
-                    >
-                        <path
-                            d="M2 4L6 8L10 4"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        />
-                    </svg>
-                )}
-                {isChangingLanguage && (
-                    <span
-                        style={{
-                            width: '14px',
-                            height: '14px',
-                            border: '2px solid #e2e8f0',
-                            borderTopColor: '#3b82f6',
-                            borderRadius: '50%',
-                            animation: 'spin 0.8s linear infinite',
-                        }}
-                    />
-                )}
+                {showFlag && <span className="text-lg">{currentLang?.flag}</span>}
+                <span className="flex-1 text-left text-sm font-medium text-gray-700">
+                    {showNative ? currentLang?.nativeLabel : currentLang?.label}
+                </span>
+                <ChevronDown
+                    size={16}
+                    className={`text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''} ${isChangingLanguage ? 'animate-spin' : ''}`}
+                />
             </button>
 
-            {/* Dropdown */}
             {isOpen && (
-                <div
-                    className="language-selector__dropdown"
-                    role="listbox"
-                    style={{
-                        position: 'absolute',
-                        [dropdownPosition === 'top' ? 'bottom' : 'top']: '100%',
-                        [isRTL ? 'right' : 'left']: 0,
-                        marginTop: dropdownPosition === 'bottom' ? '4px' : 0,
-                        marginBottom: dropdownPosition === 'top' ? '4px' : 0,
-                        minWidth: '180px',
-                        maxHeight: '300px',
-                        overflowY: 'auto',
-                        background: 'white',
-                        border: '1px solid #e2e8f0',
-                        borderRadius: '8px',
-                        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-                        zIndex: 1000,
-                    }}
-                >
-                    {Object.entries(languages).map(([code, info]) => (
+                <div className="absolute left-0 right-0 top-full mt-2 bg-white rounded-lg shadow-xl border border-gray-100 py-2 z-50 max-h-80 overflow-y-auto">
+                    {Object.values(languages).map((lang) => (
                         <button
-                            key={code}
-                            type="button"
-                            role="option"
-                            aria-selected={code === language}
-                            onClick={() => handleSelect(code)}
-                            className={`language-selector__option ${code === language ? 'selected' : ''}`}
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '10px',
-                                width: '100%',
-                                padding: '10px 14px',
-                                border: 'none',
-                                background: code === language ? '#f0f9ff' : 'transparent',
-                                cursor: 'pointer',
-                                fontSize: '14px',
-                                textAlign: isRTL ? 'right' : 'left',
-                                direction: info.rtl ? 'rtl' : 'ltr',
-                                transition: 'background 0.15s',
-                            }}
-                            onMouseEnter={(e) => {
-                                if (code !== language) {
-                                    e.currentTarget.style.background = '#f8fafc';
-                                }
-                            }}
-                            onMouseLeave={(e) => {
-                                e.currentTarget.style.background = code === language ? '#f0f9ff' : 'transparent';
-                            }}
+                            key={lang.code}
+                            onClick={() => handleLanguageChange(lang.code)}
+                            className={`w-full px-4 py-2.5 flex items-center gap-3 hover:bg-gray-50 transition-colors ${language === lang.code ? 'bg-primary-50' : ''
+                                }`}
                         >
-                            {showFlags && (
-                                <span style={{ fontSize: '18px' }}>{info.flag}</span>
-                            )}
-                            <span style={{ flex: 1 }}>{info.label}</span>
-                            {code === language && (
-                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                                    <path
-                                        d="M13.3332 4L5.99984 11.3333L2.6665 8"
-                                        stroke="#3b82f6"
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    />
-                                </svg>
+                            {showFlag && <span className="text-lg">{lang.flag}</span>}
+                            <div className="flex-1 text-left">
+                                <span className="text-sm font-medium text-gray-800">
+                                    {showNative ? lang.nativeLabel : lang.label}
+                                </span>
+                                {showNative && lang.nativeLabel !== lang.label && (
+                                    <span className="text-xs text-gray-500 ml-2">({lang.label})</span>
+                                )}
+                            </div>
+                            {language === lang.code && (
+                                <Check size={16} className="text-primary" />
                             )}
                         </button>
                     ))}
                 </div>
             )}
-
-            {/* Inline styles for animation */}
-            <style>
-                {`
-                    @keyframes spin {
-                        from { transform: rotate(0deg); }
-                        to { transform: rotate(360deg); }
-                    }
-                    
-                    .language-selector__trigger:hover:not(:disabled) {
-                        border-color: #3b82f6;
-                        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-                    }
-                    
-                    .language-selector__trigger:focus {
-                        outline: none;
-                        border-color: #3b82f6;
-                        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-                    }
-                    
-                    .language-selector__option:first-child {
-                        border-radius: 7px 7px 0 0;
-                    }
-                    
-                    .language-selector__option:last-child {
-                        border-radius: 0 0 7px 7px;
-                    }
-                    
-                    .language-selector__dropdown::-webkit-scrollbar {
-                        width: 6px;
-                    }
-                    
-                    .language-selector__dropdown::-webkit-scrollbar-track {
-                        background: #f1f5f9;
-                        border-radius: 3px;
-                    }
-                    
-                    .language-selector__dropdown::-webkit-scrollbar-thumb {
-                        background: #cbd5e1;
-                        border-radius: 3px;
-                    }
-                    
-                    .language-selector__dropdown::-webkit-scrollbar-thumb:hover {
-                        background: #94a3b8;
-                    }
-                `}
-            </style>
         </div>
     );
-});
-
-LanguageSelector.displayName = 'LanguageSelector';
+};
 
 /**
- * Simple Select Version (for mobile/forms)
+ * Header Language Button - A styled button for the header
  */
-export const LanguageSelect = memo(({
-    className = '',
-    showFlags = true,
-    ...props
-}) => {
-    const { language, languages, changeLanguage, isChangingLanguage } = useLanguage();
+export const HeaderLanguageButton = () => {
+    const { language, getLanguageInfo, isChangingLanguage } = useLanguage();
+    const currentLang = getLanguageInfo(language);
 
     return (
-        <select
-            value={language}
-            onChange={(e) => changeLanguage(e.target.value)}
-            disabled={isChangingLanguage}
-            className={`language-select ${className}`}
-            aria-label="Select language"
-            style={{
-                padding: '8px 12px',
-                border: '1px solid #e2e8f0',
-                borderRadius: '8px',
-                background: 'white',
-                fontSize: '14px',
-                cursor: 'pointer',
-            }}
-            {...props}
-        >
-            {Object.entries(languages).map(([code, info]) => (
-                <option key={code} value={code}>
-                    {showFlags ? `${info.flag} ${info.label}` : info.label}
-                </option>
-            ))}
-        </select>
+        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-gray-800/50 hover:bg-gray-700 transition-colors cursor-pointer">
+            <Globe size={12} className={isChangingLanguage ? 'animate-pulse' : ''} />
+            <span className="text-[10px] font-bold uppercase">{currentLang?.flag}</span>
+            <span className="text-[10px] font-bold uppercase">{currentLang?.label || language}</span>
+        </div>
     );
-});
-
-LanguageSelect.displayName = 'LanguageSelect';
+};
 
 export default LanguageSelector;

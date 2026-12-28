@@ -1,40 +1,45 @@
 {
-    "name": "mobhub-backend",
-    "version": "1.0.0",
-    "description": "Backend for Mobhub Multi-Vendor E-commerce",
-    "main": "server.js",
-    "scripts": {
-        "start": "node server.js",
-        "dev": "nodemon server.js",
-        "build": "echo 'No build step required for Node.js backend'"
-    },
-    "engines": {
-        "node": ">=18.0.0",
-        "npm": ">=9.0.0"
-    },
-    "dependencies": {
-        "@google-cloud/translate": "^9.3.0",
-        "bcryptjs": "^3.0.3",
-        "cloudinary": "^1.41.3",
-        "compression": "^1.8.1",
-        "cookie-parser": "^1.4.7",
-        "cors": "^2.8.5",
-        "dotenv": "^16.3.1",
-        "express": "^4.18.2",
-        "express-mongo-sanitize": "^2.2.0",
-        "express-rate-limit": "^8.2.1",
-        "firebase-admin": "^14.0.0",
-        "fs-extra": "^11.3.3",
-        "helmet": "^8.1.0",
-        "joi": "^18.0.2",
-        "jsonwebtoken": "^9.0.3",
-        "mongoose": "^7.5.0",
-        "multer": "^1.4.5-lts.1",
-        "multer-storage-cloudinary": "^4.0.0",
-        "razorpay": "^2.9.6",
-        "xss-clean": "^0.1.4"
-    },
-    "devDependencies": {
-        "nodemon": "^3.0.1"
-    }
+  "name": "walker-ecommerce-backend",
+  "version": "1.0.0",
+  "description": "Backend for Walker E-Commerce (PlusWay Architecture)",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "build": "echo 'No build step required for Node.js backend'",
+    "seed:admin": "node seed_admin.js",
+    "seed:data": "node seed_data.js"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "dependencies": {
+    "@google-cloud/translate": "^9.3.0",
+    "axios": "^1.23.0",
+    "bcryptjs": "^3.0.3",
+    "bwip-js": "^4.11.4",
+    "compression": "^1.8.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.2.1",
+    "firebase-admin": "^14.0.0",
+    "fs-extra": "^11.3.3",
+    "geoip-lite": "^2.0.3",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "libphonenumber-js": "^1.13.19",
+    "mongoose": "^9.13.6",
+    "multer": "^2.5.0",
+    "nodemailer": "^11.1.0",
+    "pdfkit": "^0.21.0",
+    "razorpay": "^2.9.6",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
 }

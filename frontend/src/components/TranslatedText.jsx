@@ -1,74 +1,58 @@
 /**
- * TranslatedText Component
- * Wrapper component for automatic text translation
- * 
- * @example
- * // Basic usage
- * <TranslatedText>Hello World</TranslatedText>
- * 
- * // With custom element
- * <TranslatedText as="h1" className="title">
- *   Welcome to our store
- * </TranslatedText>
- * 
- * // With loading placeholder
- * <TranslatedText loadingText="...">
- *   Loading content
- * </TranslatedText>
+ * TranslatedText Components
+ * Reusable components for translated content
  */
 
 import React, { useState, useEffect, memo } from 'react';
-import { translateText } from '../services/translationService';
 import { useLanguage } from '../contexts/LanguageContext';
+import { translateText } from '../services/translationService';
 
 /**
  * TranslatedText Component
- * Automatically translates children text content
+ * Translates a single text string and displays it
+ * 
+ * @param {Object} props
+ * @param {string} props.text - Text to translate
+ * @param {string} props.sourceLang - Source language (default: 'en')
+ * @param {string} props.as - HTML element to render (default: 'span')
+ * @param {string} props.className - CSS class name
+ * @param {string} props.loadingText - Text to show while loading (optional)
+ * @param {boolean} props.showOriginalWhileLoading - Show original text while loading
  */
 export const TranslatedText = memo(({
-    children,
-    as: Component = 'span',
+    text,
     sourceLang = 'en',
-    loadingText = null,
-    showOriginalWhileLoading = true,
+    as: Component = 'span',
     className = '',
-    style = {},
+    loadingText = '',
+    showOriginalWhileLoading = true,
     ...props
 }) => {
-    const { language } = useLanguage();
-    const [translatedContent, setTranslatedContent] = useState(null);
+    const { language, isEnglish } = useLanguage();
+    const [translatedText, setTranslatedText] = useState(text);
     const [isLoading, setIsLoading] = useState(false);
-
-    // Extract text from children
-    const originalText = typeof children === 'string'
-        ? children
-        : React.Children.toArray(children).join('');
 
     useEffect(() => {
         let isMounted = true;
 
-        const performTranslation = async () => {
-            // Skip if no text or same language
-            if (!originalText || !originalText.trim() || language === sourceLang) {
-                if (isMounted) {
-                    setTranslatedContent(originalText);
-                    setIsLoading(false);
-                }
+        const translate = async () => {
+            // Skip if English or empty
+            if (isEnglish || !text || typeof text !== 'string' || text.trim() === '') {
+                setTranslatedText(text);
                 return;
             }
 
             setIsLoading(true);
 
             try {
-                const translated = await translateText(originalText, language, sourceLang);
-
+                const result = await translateText(text, language, sourceLang);
                 if (isMounted) {
-                    setTranslatedContent(translated);
+                    setTranslatedText(result);
                 }
             } catch (error) {
                 console.error('TranslatedText error:', error);
                 if (isMounted) {
-                    setTranslatedContent(originalText);
+                    setTranslatedText(text);
                 }
             } finally {
                 if (isMounted) {
@@ -77,35 +61,20 @@ export const TranslatedText = memo(({
             }
         };
 
-        performTranslation();
+        translate();
 
         return () => {
             isMounted = false;
         };
-    }, [originalText, language, sourceLang]);
+    }, [text, language, isEnglish, sourceLang]);
 
-    // Determine what to render
-    let content;
-
-    if (isLoading) {
-        if (loadingText !== null) {
-            content = loadingText;
-        } else if (showOriginalWhileLoading) {
-            content = originalText;
-        } else {
-            content = '';
-        }
-    } else {
-        content = translatedContent ?? originalText;
-    }
+    const displayText = isLoading
+        ? (showOriginalWhileLoading ? translatedText : (loadingText || translatedText))
+        : translatedText;
 
     return (
-        <Component
-            className={`translated-text ${isLoading ? 'translating' : ''} ${className}`}
-            style={style}
-            {...props}
-        >
-            {content}
+        <Component className={className} {...props}>
+            {displayText}
         </Component>
     );
 });
@@ -114,191 +83,160 @@ TranslatedText.displayName = 'TranslatedText';
 
 /**
  * AutoTranslated Component
- * Wraps content and auto-translates all text nodes
+ * Automatically translates its children (text content only)
  * 
- * @example
- * <AutoTranslated>
- *   <div>
- *     <h1>Title</h1>
- *     <p>This paragraph will be translated</p>
- *   </div>
- * </AutoTranslated>
+ * @param {Object} props
+ * @param {React.ReactNode} props.children - Child content
+ * @param {string} props.sourceLang - Source language
  */
 export const AutoTranslated = memo(({
     children,
     sourceLang = 'en',
     ...props
 }) => {
-    const { language } = useLanguage();
-    const [translatedChildren, setTranslatedChildren] = useState(children);
-    const [isTranslating, setIsTranslating] = useState(false);
+    const { language, isEnglish } = useLanguage();
+    const [translatedContent, setTranslatedContent] = useState(children);
 
     useEffect(() => {
+        if (isEnglish || typeof children !== 'string') {
+            setTranslatedContent(children);
+            return;
+        }
+
         let isMounted = true;
 
-        const translateNode = async (node) => {
-            if (typeof node === 'string') {
-                if (!node.trim() || language === sourceLang) {
-                    return node;
-                }
-                return await translateText(node, language, sourceLang);
-            }
-
-            if (React.isValidElement(node)) {
-                const children = node.props.children;
-
-                if (children) {
-                    const translatedChildren = await translateChildren(children);
-                    return React.cloneElement(node, {}, translatedChildren);
-                }
-
-                return node;
-            }
-
-            return node;
-        };
-
-        const translateChildren = async (children) => {
-            if (!children) return children;
-
-            const childArray = React.Children.toArray(children);
-            const translatedArray = await Promise.all(
-                childArray.map(child => translateNode(child))
-            );
-
-            return translatedArray;
-        };
-
-        const performTranslation = async () => {
-            if (language === sourceLang) {
+        translateText(children, language, sourceLang)
+            .then(result => {
                 if (isMounted) {
-                    setTranslatedChildren(children);
-                    setIsTranslating(false);
+                    setTranslatedContent(result);
                 }
-                return;
-            }
-
-            setIsTranslating(true);
-
-            try {
-                const translated = await translateChildren(children);
-
+            })
+            .catch(() => {
                 if (isMounted) {
-                    setTranslatedChildren(translated);
+                    setTranslatedContent(children);
                 }
-            } catch (error) {
-                console.error('AutoTranslated error:', error);
-                if (isMounted) {
-                    setTranslatedChildren(children);
-                }
-            } finally {
-                if (isMounted) {
-                    setIsTranslating(false);
-                }
-            }
-        };
-
-        performTranslation();
+            });
 
         return () => {
             isMounted = false;
         };
-    }, [children, language, sourceLang]);
+    }, [children, language, isEnglish, sourceLang]);
 
-    return (
-        <div
-            className={`auto-translated ${isTranslating ? 'translating' : ''}`}
-            {...props}
-        >
-            {translatedChildren}
-        </div>
-    );
+    if (typeof children === 'string') {
+        return <span {...props}>{translatedContent}</span>;
+    }
+
+    return <>{children}</>;
 });
 
 AutoTranslated.displayName = 'AutoTranslated';
 
 /**
  * TranslatedContent Component
- * For translating objects with specific keys
+ * For objects/arrays of content that need translation
  * 
- * @example
- * const product = { name: "Phone", description: "A great phone" };
- * 
- * <TranslatedContent 
- *   data={product} 
- *   keys={['name', 'description']}
- * >
- *   {(translated) => (
- *     <div>
- *       <h2>{translated.name}</h2>
- *       <p>{translated.description}</p>
- *     </div>
- *   )}
- * </TranslatedContent>
+ * @param {Object} props
+ * @param {Object|Array} props.content - Content to translate
+ * @param {string[]} props.keys - Keys to translate
+ * @param {Function} props.render - Render function with translated content
+ * @param {string} props.sourceLang - Source language
  */
 export const TranslatedContent = memo(({
-    data,
+    content,
     keys = [],
-    children,
+    render,
     sourceLang = 'en',
-    fallback = null,
+    children,
 }) => {
-    const { language } = useLanguage();
-    const [translatedData, setTranslatedData] = useState(data);
-    const [isTranslating, setIsTranslating] = useState(false);
+    const { language, isEnglish } = useLanguage();
+    const [translatedContent, setTranslatedContent] = useState(content);
+    const [isLoading, setIsLoading] = useState(false);
 
     useEffect(() => {
+        if (isEnglish || !content) {
+            setTranslatedContent(content);
+            return;
+        }
+
         let isMounted = true;
 
-        const translateData = async () => {
-            if (!data || language === sourceLang) {
-                if (isMounted) {
-                    setTranslatedData(data);
-                    setIsTranslating(false);
-                }
-                return;
-            }
-
-            setIsTranslating(true);
+        const translateContent = async () => {
+            setIsLoading(true);
 
             try {
-                // Import dynamically to avoid circular deps
-                const { translateObject } = await import('../services/translationService');
-                const translated = await translateObject(data, keys, language, sourceLang);
-
-                if (isMounted) {
-                    setTranslatedData(translated);
+                // Handle object translation
+                if (typeof content === 'object' && !Array.isArray(content)) {
+                    const result = await translateObjectContent(content, keys, language, sourceLang);
+                    if (isMounted) {
+                        setTranslatedContent(result);
+                    }
+                }
+                // Handle array of objects
+                else if (Array.isArray(content)) {
+                    const results = await Promise.all(
+                        content.map(item => translateObjectContent(item, keys, language, sourceLang))
+                    );
+                    if (isMounted) {
+                        setTranslatedContent(results);
+                    }
                 }
             } catch (error) {
                 console.error('TranslatedContent error:', error);
                 if (isMounted) {
-                    setTranslatedData(data);
+                    setTranslatedContent(content);
                 }
             } finally {
                 if (isMounted) {
-                    setIsTranslating(false);
+                    setIsLoading(false);
                 }
             }
         };
 
-        translateData();
+        translateContent();
 
         return () => {
             isMounted = false;
         };
-    }, [data, keys, language, sourceLang]);
+    }, [content, keys, language, isEnglish, sourceLang]);
 
-    if (isTranslating && fallback) {
-        return fallback;
+    if (render) {
+        return render(translatedContent, isLoading);
     }
 
     if (typeof children === 'function') {
-        return children(translatedData, { isTranslating });
+        return children(translatedContent, isLoading);
     }
 
     return null;
 });
 
 TranslatedContent.displayName = 'TranslatedContent';
+
+/**
+ * Helper function to translate object content
+ */
+const translateObjectContent = async (obj, keys, targetLang, sourceLang) => {
+    if (!obj || typeof obj !== 'object') return obj;
+
+    const translated = { ...obj };
+
+    for (const key of keys) {
+        if (translated[key] && typeof translated[key] === 'string') {
+            translated[key] = await translateText(translated[key], targetLang, sourceLang);
+        }
+    }
+
+    return translated;
+};
+
+/**
+ * Simple T component for inline translation
+ * Usage: <T>Hello World</T>
+ */
+export const T = memo(({ children, ...props }) => (
+    <TranslatedText text={children} {...props} />
+));
+
+T.displayName = 'T';
 
 export default TranslatedText;

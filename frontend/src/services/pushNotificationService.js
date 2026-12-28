@@ -1,138 +1,148 @@
-import { messaging, getToken, onMessage } from '../firebase';
-import axios from 'axios';
+import { messaging, getToken, onMessage } from "../firebase";
+import { API_BASE_URL } from "../config/api";
 
 const VAPID_KEY = import.meta.env.VITE_FIREBASE_VAPID_KEY;
+let swRegistrationPromise = null;
+let foregroundHandlerBound = false;
+let pushInitializationPromise = null;
 
-// Register service worker
 async function registerServiceWorker() {
-  if ('serviceWorker' in navigator) {
-    try {
-      const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
-      console.log('✅ Service Worker registered:', registration);
-      return registration;
-    } catch (error) {
-      console.error('❌ Service Worker registration failed:', error);
+  if (swRegistrationPromise) return swRegistrationPromise;
+  if ("serviceWorker" in navigator) {
+    swRegistrationPromise = (async () => {
+      return await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+    })().catch((error) => {
+      swRegistrationPromise = null;
       throw error;
-    }
-  } else {
-    throw new Error('Service Workers are not supported');
+    });
+    return swRegistrationPromise;
   }
+  throw new Error("Service Workers are not supported");
 }
 
-// Request notification permission
-export async function requestNotificationPermission() {
-  if ('Notification' in window) {
+async function requestNotificationPermission() {
+  if ("Notification" in window) {
     const permission = await Notification.requestPermission();
-    if (permission === 'granted') {
-      console.log('✅ Notification permission granted');
-      return true;
-    } else {
-      console.log('❌ Notification permission denied');
-      return false;
-    }
+    return permission === "granted";
   }
   return false;
 }
 
-// Get FCM token
 async function getFCMToken() {
-  if (!messaging) return null;
-  
   try {
+    if (!messaging) return null;
     const registration = await registerServiceWorker();
-    await registration.update(); // Update service worker
-    
     const token = await getToken(messaging, {
       vapidKey: VAPID_KEY,
-      serviceWorkerRegistration: registration
+      serviceWorkerRegistration: registration,
     });
-    
-    if (token) {
-      console.log('✅ FCM Token obtained:', token);
-      return token;
-    } else {
-      console.log('❌ No FCM token available');
-      return null;
-    }
+    return token || null;
   } catch (error) {
-    console.error('❌ Error getting FCM token:', error);
-    // don't throw to not crash the app, just return null
+    console.error("Error getting FCM token:", error);
     return null;
   }
 }
 
-// Register FCM token with backend
-export async function registerFCMToken(forceUpdate = false) {
+async function registerFCMToken(forceUpdate = false) {
   try {
-    // Check if already registered
-    const savedToken = localStorage.getItem('fcm_token_web');
-    if (savedToken && !forceUpdate) {
-      console.log('FCM token already registered locally');
-      return savedToken;
-    }
-    
-    // Request permission
+    const savedToken = localStorage.getItem("fcm_token_web");
+    if (savedToken && !forceUpdate) return savedToken;
+
     const hasPermission = await requestNotificationPermission();
-    if (!hasPermission) {
-      return null; // Don't throw, just abort gracefully
-    }
-    
-    // Get token
+    if (!hasPermission) return null;
+
     const token = await getFCMToken();
-    if (!token) {
-      return null;
-    }
-    
-    // Save to backend using axios instance
-    // Assuming backend endpoint exists
-    // The interceptor usually adds auth headers, so we just use normal axios
-    const response = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/fcm-tokens/save`, {
-      token,
-      platform: 'web'
-    }, { withCredentials: true });
-    
-    if (response.data?.success) {
-      localStorage.setItem('fcm_token_web', token);
-      console.log('✅ FCM token registered with backend');
+    if (!token) return null;
+
+    const userInfoRaw = localStorage.getItem("userInfo");
+    const userInfo = userInfoRaw ? JSON.parse(userInfoRaw) : null;
+    const adminToken = localStorage.getItem("adminToken");
+    const isAdminRoute = typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
+    const authToken = isAdminRoute ? (adminToken || userInfo?.token) : (userInfo?.token || adminToken);
+    if (!authToken) return null;
+
+    const response = await fetch(`${API_BASE_URL}/api/fcm-tokens/save`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${authToken}`,
+      },
+      body: JSON.stringify({ fcmtoken: token, platform: "web" }),
+    });
+
+    if (response.ok) {
+      localStorage.setItem("fcm_token_web", token);
       return token;
     }
+    return null;
   } catch (error) {
-    console.error('❌ Error registering FCM token with backend:', error);
+    console.error("Error registering FCM token:", error);
+    return null;
   }
 }
 
-// Setup foreground notification handler
-export function setupForegroundNotificationHandler(handler) {
-  if (!messaging) return;
-  
+async function removeFCMToken() {
+  try {
+    const token = localStorage.getItem("fcm_token_web");
+    if (!token) return;
+
+    const userInfoRaw = localStorage.getItem("userInfo");
+    const userInfo = userInfoRaw ? JSON.parse(userInfoRaw) : null;
+    const adminToken = localStorage.getItem("adminToken");
+    const isAdminRoute = typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
+    const authToken = isAdminRoute ? (adminToken || userInfo?.token) : (userInfo?.token || adminToken);
+    if (!authToken) return;
+
+    await fetch(`${API_BASE_URL}/api/fcm-tokens/remove`, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${authToken}`,
+      },
+      body: JSON.stringify({ fcmtoken: token, platform: "web" }),
+    });
+
+    localStorage.removeItem("fcm_token_web");
+  } catch (error) {
+    console.error("Error removing FCM token:", error);
+  }
+}
+
+function setupForegroundNotificationHandler(handler) {
+  if (foregroundHandlerBound || !messaging) return;
+  foregroundHandlerBound = true;
   onMessage(messaging, (payload) => {
-    console.log('📬 Foreground message received:', payload);
-    
-    // Show notification
-    if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification(payload.notification?.title || 'Notification', {
-        body: payload.notification?.body,
-        icon: payload.notification?.icon || '/favicon.ico',
-        data: payload.data
+    if ("Notification" in window && Notification.permission === "granted" && payload?.notification) {
+      new Notification(payload.notification.title, {
+        body: payload.notification.body,
+        icon: payload.notification.icon || "/vite.svg",
+        data: payload.data,
       });
     }
-    
-    // Call custom handler
-    if (handler) {
-      handler(payload);
-    }
+    if (handler) handler(payload);
   });
 }
 
-// Initialize push notifications
-export async function initializePushNotifications() {
-  try {
-    await registerServiceWorker();
-    // Setup foreground listening
-    setupForegroundNotificationHandler((payload) => {
-      // You can add generic handling here, like showing a toast
-    });
-  } catch (error) {
-    console.error('Error initializing push notifications:', error);
-  }
+async function initializePushNotifications() {
+  if (pushInitializationPromise) return pushInitializationPromise;
+  pushInitializationPromise = (async () => {
+    try {
+      if ("serviceWorker" in navigator) {
+        await registerServiceWorker();
+      }
+    } catch (error) {
+      console.error("Error initializing push notifications:", error);
+    } finally {
+      pushInitializationPromise = null;
+    }
+  })();
+  return pushInitializationPromise;
 }
+
+export {
+  initializePushNotifications,
+  registerFCMToken,
+  removeFCMToken,
+  setupForegroundNotificationHandler,
+  requestNotificationPermission,
+};

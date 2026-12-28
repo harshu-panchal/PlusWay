@@ -1,186 +1,149 @@
 /**
  * usePageTranslation Hook
- * For translating static page content with better batching performance
- * 
- * @example
- * const staticTexts = ["Welcome", "Home", "About", "Contact"];
- * const { getTranslatedText, isTranslating, translations } = usePageTranslation(staticTexts);
- * 
- * // In JSX
- * <h1>{getTranslatedText("Welcome")}</h1>
- * <nav>
- *   <a>{getTranslatedText("Home")}</a>
- *   <a>{getTranslatedText("About")}</a>
- * </nav>
+ * For translating static page content with better batching and performance
  */
 
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
-import translationService from '../services/translationService';
+import { translateBatch } from '../services/translationService';
 
 /**
- * Static page content translation hook with optimized batching
- * @param {string[]} texts - Array of static texts to pre-translate
+ * Hook for translating static page content
+ * Pre-translates all provided texts when language changes
+ * 
+ * @param {string[]} staticTexts - Array of static texts to translate
  * @param {Object} options - Configuration options
  * @param {string} options.sourceLang - Source language code (default: 'en')
- * @returns {Object} Translation utilities and state
+ * @returns {Object} - Translation helper and state
  */
-export const usePageTranslation = (texts = [], options = {}) => {
-    const { sourceLang = 'en' } = options;
-    const { language } = useLanguage();
-
-    const [translations, setTranslations] = useState({});
+export const usePageTranslation = (staticTexts = [], { sourceLang = 'en' } = {}) => {
+    const { language, isEnglish, isChangingLanguage } = useLanguage();
     const [isTranslating, setIsTranslating] = useState(false);
-    const [error, setError] = useState(null);
+    const [translations, setTranslations] = useState({});
+    const previousLanguageRef = useRef(language);
+    const textsRef = useRef(staticTexts);
 
-    // Track previous language to detect changes
-    const prevLanguageRef = useRef(language);
-    const textsRef = useRef(texts);
+    // Update textsRef when staticTexts change
+    useEffect(() => {
+        textsRef.current = staticTexts;
+    }, [staticTexts]);
 
-    // Memoize unique texts to avoid re-translations
-    const uniqueTexts = useMemo(() => {
-        const filtered = texts.filter(t => t && typeof t === 'string' && t.trim());
-        return [...new Set(filtered)];
-    }, [texts]);
+    // Translate when language changes
+    useEffect(() => {
+        const translateTexts = async () => {
+            // Skip if English (no translation needed)
+            if (isEnglish) {
+                const englishMap = {};
+                textsRef.current.forEach(text => {
+                    englishMap[text] = text;
+                });
+                setTranslations(englishMap);
+                return;
+            }
 
-    /**
-     * Translate all static texts
-     */
-    const translateTexts = useCallback(async () => {
-        if (uniqueTexts.length === 0) {
-            setTranslations({});
-            return;
-        }
+            // Skip if same language and we have translations
+            if (
+                language === previousLanguageRef.current &&
+                Object.keys(translations).length > 0
+            ) {
+                return;
+            }
 
-        // If source and target are the same, use original texts
-        if (sourceLang === language) {
-            const originalMap = {};
-            uniqueTexts.forEach(text => {
-                originalMap[text] = text;
-            });
-            setTranslations(originalMap);
-            return;
-        }
+            previousLanguageRef.current = language;
 
-        setIsTranslating(true);
-        setError(null);
-
-        try {
-            const translatedTexts = await translationService.translateBatch(
-                uniqueTexts,
-                language,
-                sourceLang
+            // Filter out empty/invalid texts
+            const validTexts = textsRef.current.filter(
+                text => text && typeof text === 'string' && text.trim() !== ''
             );
 
-            // Build translation map
-            const translationMap = {};
-            uniqueTexts.forEach((text, index) => {
-                translationMap[text] = translatedTexts[index] || text;
-            });
+            if (validTexts.length === 0) {
+                return;
+            }
 
-            setTranslations(translationMap);
-        } catch (err) {
-            console.error('Page translation error:', err);
-            setError(err.message);
+            setIsTranslating(true);
 
-            // Fallback to original texts
-            const fallbackMap = {};
-            uniqueTexts.forEach(text => {
-                fallbackMap[text] = text;
-            });
-            setTranslations(fallbackMap);
-        } finally {
-            setIsTranslating(false);
-        }
-    }, [uniqueTexts, language, sourceLang]);
+            try {
+                const translatedTexts = await translateBatch(validTexts, language, sourceLang);
 
-    // Translate when language changes or texts change
-    useEffect(() => {
-        const languageChanged = prevLanguageRef.current !== language;
-        const textsChanged = JSON.stringify(textsRef.current) !== JSON.stringify(texts);
+                // Create a map of original -> translated
+                const newTranslations = {};
+                validTexts.forEach((text, index) => {
+                    newTranslations[text] = translatedTexts[index] || text;
+                });
 
-        if (languageChanged || textsChanged || Object.keys(translations).length === 0) {
-            prevLanguageRef.current = language;
-            textsRef.current = texts;
-            translateTexts();
-        }
-    }, [language, texts, translateTexts, translations]);
+                setTranslations(newTranslations);
+            } catch (error) {
+                console.error('Page translation error:', error);
+
+                // On error, map texts to themselves
+                const fallbackMap = {};
+                validTexts.forEach(text => {
+                    fallbackMap[text] = text;
+                });
+                setTranslations(fallbackMap);
+            } finally {
+                setIsTranslating(false);
+            }
+        };
+
+        translateTexts();
+    }, [language, isEnglish, sourceLang]);
 
     /**
-     * Get translated text by original
-     * @param {string} originalText - Original text to get translation for
-     * @returns {string} - Translated text or original if not found
+     * Get translated text for a given original text
+     * @param {string} originalText - The original text to get translation for
+     * @returns {string} - Translated text (or original if not translated yet)
      */
     const getTranslatedText = useCallback((originalText) => {
         if (!originalText || typeof originalText !== 'string') {
-            return originalText || '';
+            return originalText;
         }
 
-        // If translation exists, return it
-        if (translations[originalText] !== undefined) {
-            return translations[originalText];
-        }
-
-        // If still translating or not in our list, return original
-        return originalText;
+        // Return from translations map, or original if not found
+        return translations[originalText] || originalText;
     }, [translations]);
 
     /**
-     * Force re-translation of all texts
+     * Alias for getTranslatedText - shorthand
      */
-    const retranslate = useCallback(() => {
-        translateTexts();
-    }, [translateTexts]);
+    const t = getTranslatedText;
 
     /**
-     * Get translation with fallback
-     * Useful for conditional rendering while loading
-     * @param {string} originalText - Original text
-     * @param {string} fallback - Fallback text (default: original)
-     * @returns {string}
+     * Check if a specific text has been translated
+     * @param {string} text - Text to check
+     * @returns {boolean}
      */
-    const getWithFallback = useCallback((originalText, fallback) => {
-        const translated = getTranslatedText(originalText);
-        return translated || fallback || originalText;
-    }, [getTranslatedText]);
+    const isTextTranslated = useCallback((text) => {
+        return text in translations && translations[text] !== text;
+    }, [translations]);
 
     return {
-        // Get single translated text
         getTranslatedText,
-
-        // Get with fallback option
-        getWithFallback,
-
-        // All translations map
+        t,
+        isTranslating: isTranslating || isChangingLanguage,
+        isTextTranslated,
         translations,
-
-        // Loading state
-        isTranslating,
-
-        // Error state
-        error,
-
-        // Force retranslation
-        retranslate,
-
-        // Current language info
         currentLanguage: language,
-        sourceLanguage: sourceLang,
+        isEnglish,
     };
 };
 
 /**
- * Shorthand alias for getTranslatedText
- * @example
- * const { t, isTranslating } = usePageTranslation(["Hello", "World"]);
- * return <h1>{t("Hello")}</h1>
+ * Create a namespace for page translations
+ * This creates isolated translation state for different page sections
  */
-export const useTranslation = (texts = [], options = {}) => {
-    const result = usePageTranslation(texts, options);
+export const createPageTranslation = (namespace) => {
+    const cache = {};
 
     return {
-        ...result,
-        t: result.getTranslatedText,
+        get: (language, text) => cache[`${language}_${text}`],
+        set: (language, text, translation) => {
+            cache[`${language}_${text}`] = translation;
+        },
+        has: (language, text) => `${language}_${text}` in cache,
+        clear: () => {
+            Object.keys(cache).forEach(key => delete cache[key]);
+        },
     };
 };
 

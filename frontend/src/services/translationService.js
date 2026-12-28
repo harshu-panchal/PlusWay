@@ -1,65 +1,45 @@
 /**
- * Translation Service (Frontend)
- * API client for translation endpoints with request queuing and batching
+ * Translation Service
+ * API client with request queuing and batching
  */
 
-import api from '../shared/utils/api';
+import { API_BASE_URL } from '../config/api';
+import { normalizeLanguageCode } from '../utils/languageUtils';
 import {
-    generateCacheKey,
+    getCacheKey,
     getFromCache,
-    setInCache
-} from '../shared/utils/translationCache';
-import { normalizeLanguageCode } from '../shared/utils/languageUtils';
+    saveToCache,
+    getBatchFromCache,
+    saveBatchToCache,
+} from '../utils/translationCache';
 
-// Request queue management
+// Configuration
+const BATCH_WINDOW_MS = 100; // Wait 100ms to collect batch requests
+const MIN_REQUEST_INTERVAL = 200; // Minimum 200ms between API requests
+const MAX_BATCH_SIZE = 10; // Maximum texts per batch
+
+// State
 let requestQueue = [];
-let isProcessingQueue = false;
-const BATCH_WAIT_TIME = 100; // ms to wait for collecting batch requests
-const BATCH_SIZE = 10; // Max texts per batch
-const MIN_REQUEST_INTERVAL = 200; // ms between requests
+let batchTimeout = null;
 let lastRequestTime = 0;
+let isProcessing = false;
 
 /**
- * Wait for rate limit
- * @returns {Promise<void>}
- */
-const waitForRateLimit = async () => {
-    const now = Date.now();
-    const timeSinceLastRequest = now - lastRequestTime;
-
-    if (timeSinceLastRequest < MIN_REQUEST_INTERVAL) {
-        await new Promise(resolve =>
-            setTimeout(resolve, MIN_REQUEST_INTERVAL - timeSinceLastRequest)
-        );
-    }
-
-    lastRequestTime = Date.now();
-};
-
-/**
- * Process the request queue
+ * Process the queued requests
  */
 const processQueue = async () => {
-    if (isProcessingQueue || requestQueue.length === 0) return;
+    if (isProcessing || requestQueue.length === 0) return;
 
-    isProcessingQueue = true;
+    isProcessing = true;
 
     try {
-        // Wait for potential batch collection
-        await new Promise(resolve => setTimeout(resolve, BATCH_WAIT_TIME));
+        // Get requests to process (up to MAX_BATCH_SIZE)
+        const toProcess = requestQueue.splice(0, MAX_BATCH_SIZE);
 
-        // Process up to BATCH_SIZE requests
-        const batch = requestQueue.splice(0, BATCH_SIZE);
-
-        if (batch.length === 0) {
-            isProcessingQueue = false;
-            return;
-        }
-
-        // Group by target/source language
+        // Group by target language and source language
         const groups = {};
 
-        for (const request of batch) {
+        for (const request of toProcess) {
             const key = `${request.sourceLang}_${request.targetLang}`;
             if (!groups[key]) {
                 groups[key] = {
@@ -71,65 +51,125 @@ const processQueue = async () => {
             groups[key].requests.push(request);
         }
 
-        // Process each language group
-        for (const group of Object.values(groups)) {
-            await waitForRateLimit();
+        // Process each group
+        for (const groupKey of Object.keys(groups)) {
+            const group = groups[groupKey];
 
-            const texts = group.requests.map(r => r.text);
+            // Extract unique texts
+            const textsToTranslate = [];
+            const textToRequestsMap = new Map();
+
+            for (const request of group.requests) {
+                // Check cache first
+                const cacheKey = getCacheKey(request.text, group.sourceLang, group.targetLang);
+                const cached = await getFromCache(cacheKey);
+
+                if (cached) {
+                    request.resolve(cached);
+                } else {
+                    if (!textToRequestsMap.has(request.text)) {
+                        textToRequestsMap.set(request.text, []);
+                        textsToTranslate.push(request.text);
+                    }
+                    textToRequestsMap.get(request.text).push(request);
+                }
+            }
+
+            // If all were cached, continue to next group
+            if (textsToTranslate.length === 0) continue;
+
+            // Rate limiting
+            const now = Date.now();
+            const timeSinceLastRequest = now - lastRequestTime;
+            if (timeSinceLastRequest < MIN_REQUEST_INTERVAL) {
+                await new Promise(resolve => setTimeout(resolve, MIN_REQUEST_INTERVAL - timeSinceLastRequest));
+            }
 
             try {
-                const response = await api.post('/translate/batch', {
-                    texts,
-                    targetLang: group.targetLang,
-                    sourceLang: group.sourceLang,
+                // Make API request
+                lastRequestTime = Date.now();
+
+                const response = await fetch(`${API_BASE_URL}/api/v1/translate/batch`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        texts: textsToTranslate,
+                        targetLang: group.targetLang,
+                        sourceLang: group.sourceLang,
+                    }),
                 });
 
-                if (response.data?.success && response.data?.data?.translations) {
-                    const translations = response.data.data.translations;
+                if (!response.ok) {
+                    throw new Error(`Translation API error: ${response.status}`);
+                }
 
-                    for (let i = 0; i < group.requests.length; i++) {
-                        const request = group.requests[i];
-                        const result = translations[i];
+                const data = await response.json();
 
-                        if (result) {
-                            // Cache the translation
-                            const cacheKey = generateCacheKey(
-                                request.text,
-                                group.sourceLang,
-                                group.targetLang
-                            );
-                            await setInCache(
-                                cacheKey,
-                                request.text,
-                                result.translation,
-                                group.sourceLang,
-                                group.targetLang
-                            );
+                if (data.success && data.data.translations) {
+                    // Cache and resolve
+                    const cacheItems = [];
 
-                            request.resolve(result.translation);
-                        } else {
+                    for (let i = 0; i < textsToTranslate.length; i++) {
+                        const original = textsToTranslate[i];
+                        const translation = data.data.translations[i]?.translation || original;
+                        const cacheKey = getCacheKey(original, group.sourceLang, group.targetLang);
+
+                        // Cache the translation
+                        cacheItems.push({ key: cacheKey, original, translation });
+
+                        // Resolve all requests for this text
+                        const requests = textToRequestsMap.get(original);
+                        if (requests) {
+                            requests.forEach(req => req.resolve(translation));
+                        }
+                    }
+
+                    // Save all to cache
+                    await saveBatchToCache(cacheItems);
+                } else {
+                    // Resolve with original text on error
+                    for (const request of group.requests) {
+                        if (!request.resolved) {
                             request.resolve(request.text);
                         }
                     }
-                } else {
-                    // Return original texts on failure
-                    group.requests.forEach(r => r.resolve(r.text));
                 }
             } catch (error) {
-                console.error('Batch translation error:', error);
-                group.requests.forEach(r => r.resolve(r.text));
+                console.error('Translation API error:', error);
+
+                // Resolve with original text on error
+                for (const [text, requests] of textToRequestsMap) {
+                    requests.forEach(req => req.resolve(text));
+                }
             }
         }
-    } catch (error) {
-        console.error('Queue processing error:', error);
-    }
+    } finally {
+        isProcessing = false;
 
-    isProcessingQueue = false;
-
-    // Continue processing if more items in queue
-    if (requestQueue.length > 0) {
-        processQueue();
+        // If there are more items in queue, process them
+        if (requestQueue.length > 0) {
+            batchTimeout = setTimeout(processQueue, BATCH_WINDOW_MS);
+        }
     }
+};
+
+/**
+ * Add a translation request to the queue
+ */
+const queueRequest = (text, targetLang, sourceLang) => {
+    return new Promise((resolve) => {
+        requestQueue.push({
+            text,
+            targetLang: normalizeLanguageCode(targetLang),
+            sourceLang: normalizeLanguageCode(sourceLang),
+            resolve,
+            resolved: false,
+        });
+
+        // Clear existing timeout and set new one
+        if (batchTimeout) clearTimeout(batchTimeout);
+        batchTimeout = setTimeout(processQueue, BATCH_WINDOW_MS);
+    });
 };
 
 /**
@@ -140,43 +180,33 @@ const processQueue = async () => {
  * @returns {Promise<string>} - Translated text
  */
 export const translateText = async (text, targetLang, sourceLang = 'en') => {
-    // Validate input
-    if (!text || typeof text !== 'string' || !text.trim()) {
-        return text || '';
+    // Skip empty or invalid text
+    if (!text || typeof text !== 'string' || text.trim() === '') {
+        return text;
     }
 
     const normalizedSource = normalizeLanguageCode(sourceLang);
     const normalizedTarget = normalizeLanguageCode(targetLang);
 
-    // If same language, return original
+    // Skip if same language
     if (normalizedSource === normalizedTarget) {
         return text;
     }
 
     // Check cache first
-    const cacheKey = generateCacheKey(text, normalizedSource, normalizedTarget);
-    const cachedTranslation = await getFromCache(cacheKey);
+    const cacheKey = getCacheKey(text, normalizedSource, normalizedTarget);
+    const cached = await getFromCache(cacheKey);
 
-    if (cachedTranslation) {
-        return cachedTranslation;
+    if (cached) {
+        return cached;
     }
 
-    // Add to queue and return promise
-    return new Promise((resolve) => {
-        requestQueue.push({
-            text,
-            sourceLang: normalizedSource,
-            targetLang: normalizedTarget,
-            resolve,
-        });
-
-        // Trigger queue processing
-        processQueue();
-    });
+    // Queue the request
+    return queueRequest(text, normalizedTarget, normalizedSource);
 };
 
 /**
- * Translate multiple texts in batch
+ * Translate multiple texts
  * @param {string[]} texts - Array of texts to translate
  * @param {string} targetLang - Target language code
  * @param {string} sourceLang - Source language code (default: 'en')
@@ -184,32 +214,21 @@ export const translateText = async (text, targetLang, sourceLang = 'en') => {
  */
 export const translateBatch = async (texts, targetLang, sourceLang = 'en') => {
     if (!Array.isArray(texts) || texts.length === 0) {
-        return [];
-    }
-
-    const normalizedSource = normalizeLanguageCode(sourceLang);
-    const normalizedTarget = normalizeLanguageCode(targetLang);
-
-    // If same language, return originals
-    if (normalizedSource === normalizedTarget) {
         return texts;
     }
 
-    // Process all texts through translate queue
-    const translationPromises = texts.map(text =>
-        translateText(text, normalizedTarget, normalizedSource)
-    );
-
-    return Promise.all(translationPromises);
+    // Queue all translations and wait for them
+    const promises = texts.map(text => translateText(text, targetLang, sourceLang));
+    return Promise.all(promises);
 };
 
 /**
  * Translate specific keys in an object
  * @param {Object} obj - Object to translate
- * @param {string[]} keysToTranslate - Array of keys to translate
+ * @param {string[]} keysToTranslate - Keys to translate
  * @param {string} targetLang - Target language code
  * @param {string} sourceLang - Source language code (default: 'en')
- * @returns {Promise<Object>} - Object with translated values
+ * @returns {Promise<Object>} - Translated object
  */
 export const translateObject = async (obj, keysToTranslate, targetLang, sourceLang = 'en') => {
     if (!obj || typeof obj !== 'object') {
@@ -219,72 +238,114 @@ export const translateObject = async (obj, keysToTranslate, targetLang, sourceLa
     const normalizedSource = normalizeLanguageCode(sourceLang);
     const normalizedTarget = normalizeLanguageCode(targetLang);
 
-    // If same language, return original
+    // Skip if same language
     if (normalizedSource === normalizedTarget) {
-        return { ...obj };
+        return obj;
     }
+
+    // Deep clone the object
+    const translatedObj = JSON.parse(JSON.stringify(obj));
 
     // Collect texts to translate
-    const keysWithTexts = [];
+    const textsToTranslate = [];
+    const paths = [];
 
-    for (const key of keysToTranslate) {
-        if (obj.hasOwnProperty(key) && typeof obj[key] === 'string' && obj[key].trim()) {
-            keysWithTexts.push({ key, text: obj[key] });
+    const collectTexts = (current, path = []) => {
+        if (Array.isArray(current)) {
+            for (let i = 0; i < current.length; i++) {
+                collectTexts(current[i], [...path, i]);
+            }
+        } else if (current && typeof current === 'object') {
+            for (const key of Object.keys(current)) {
+                const value = current[key];
+
+                const shouldTranslate = keysToTranslate.includes(key);
+
+                if (shouldTranslate && typeof value === 'string' && value.trim() !== '') {
+                    textsToTranslate.push(value);
+                    paths.push([...path, key]);
+                } else if (typeof value === 'object' && value !== null) {
+                    collectTexts(value, [...path, key]);
+                }
+            }
         }
+    };
+
+    collectTexts(obj);
+
+    if (textsToTranslate.length === 0) {
+        return translatedObj;
     }
 
-    if (keysWithTexts.length === 0) {
-        return { ...obj };
-    }
+    // Translate all collected texts
+    const translations = await translateBatch(textsToTranslate, normalizedTarget, normalizedSource);
 
-    // Translate all texts
-    const translations = await translateBatch(
-        keysWithTexts.map(k => k.text),
-        normalizedTarget,
-        normalizedSource
-    );
+    // Apply translations
+    const setValueAtPath = (obj, path, value) => {
+        let current = obj;
+        for (let i = 0; i < path.length - 1; i++) {
+            current = current[path[i]];
+        }
+        current[path[path.length - 1]] = value;
+    };
 
-    // Build translated object
-    const translatedObj = { ...obj };
-
-    for (let i = 0; i < keysWithTexts.length; i++) {
-        translatedObj[keysWithTexts[i].key] = translations[i];
+    for (let i = 0; i < paths.length; i++) {
+        setValueAtPath(translatedObj, paths[i], translations[i]);
     }
 
     return translatedObj;
 };
 
 /**
- * Translate an array of objects
- * @param {Object[]} objects - Array of objects to translate
- * @param {string[]} keysToTranslate - Array of keys to translate
- * @param {string} targetLang - Target language code
- * @param {string} sourceLang - Source language code (default: 'en')
- * @returns {Promise<Object[]>} - Array of translated objects
+ * Direct API call for single translation (bypasses queue)
+ * Use this for immediate translations when batching is not desired
  */
-export const translateObjectArray = async (objects, keysToTranslate, targetLang, sourceLang = 'en') => {
-    if (!Array.isArray(objects) || objects.length === 0) {
-        return [];
+export const translateTextDirect = async (text, targetLang, sourceLang = 'en') => {
+    if (!text || typeof text !== 'string' || text.trim() === '') {
+        return text;
     }
 
-    const translationPromises = objects.map(obj =>
-        translateObject(obj, keysToTranslate, targetLang, sourceLang)
-    );
+    const normalizedSource = normalizeLanguageCode(sourceLang);
+    const normalizedTarget = normalizeLanguageCode(targetLang);
 
-    return Promise.all(translationPromises);
-};
+    if (normalizedSource === normalizedTarget) {
+        return text;
+    }
 
-/**
- * Get supported languages from API
- * @returns {Promise<Object>}
- */
-export const getSupportedLanguages = async () => {
+    // Check cache
+    const cacheKey = getCacheKey(text, normalizedSource, normalizedTarget);
+    const cached = await getFromCache(cacheKey);
+
+    if (cached) {
+        return cached;
+    }
+
     try {
-        const response = await api.get('/translate/languages');
-        return response.data?.data || {};
+        const response = await fetch(`${API_BASE_URL}/api/v1/translate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                text,
+                targetLang: normalizedTarget,
+                sourceLang: normalizedSource,
+            }),
+        });
+
+        if (!response.ok) {
+            return text;
+        }
+
+        const data = await response.json();
+
+        if (data.success && data.data.translation) {
+            await saveToCache(cacheKey, text, data.data.translation);
+            return data.data.translation;
+        }
+
+        return text;
     } catch (error) {
-        console.error('Failed to get supported languages:', error);
-        return {};
+        console.error('Direct translation error:', error);
+        return text;
     }
 };
 
@@ -292,6 +353,5 @@ export default {
     translateText,
     translateBatch,
     translateObject,
-    translateObjectArray,
-    getSupportedLanguages,
+    translateTextDirect,
 };

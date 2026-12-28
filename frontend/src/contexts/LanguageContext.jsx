@@ -1,39 +1,179 @@
 /**
  * Language Context
- * Global state management for language preferences with RTL support
+ * Global language state management with RTL support
  */
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import {
-    SUPPORTED_LANGUAGES,
-    normalizeLanguageCode,
-    isRTL,
-    getSavedLanguage,
-    saveLanguagePreference,
-    getBrowserLanguage,
-} from '../shared/utils/languageUtils';
-import { clearCache } from '../shared/utils/translationCache';
+import { isRTLLanguage } from '../utils/languageUtils';
+
+// Supported languages with their display information
+const SUPPORTED_LANGUAGES = {
+    'en': {
+        code: 'en',
+        label: 'English',
+        nativeLabel: 'English',
+        flag: '🇺🇸',
+    },
+    'hi': {
+        code: 'hi',
+        label: 'Hindi',
+        nativeLabel: 'हिन्दी',
+        flag: '🇮🇳',
+    },
+    'ar': {
+        code: 'ar',
+        label: 'Arabic',
+        nativeLabel: 'العربية',
+        flag: '🇸🇦',
+    },
+    'es': {
+        code: 'es',
+        label: 'Spanish',
+        nativeLabel: 'Español',
+        flag: '🇪🇸',
+    },
+    'fr': {
+        code: 'fr',
+        label: 'French',
+        nativeLabel: 'Français',
+        flag: '🇫🇷',
+    },
+    'de': {
+        code: 'de',
+        label: 'German',
+        nativeLabel: 'Deutsch',
+        flag: '🇩🇪',
+    },
+    'ta': {
+        code: 'ta',
+        label: 'Tamil',
+        nativeLabel: 'தமிழ்',
+        flag: '🇮🇳',
+    },
+    'te': {
+        code: 'te',
+        label: 'Telugu',
+        nativeLabel: 'తెలుగు',
+        flag: '🇮🇳',
+    },
+    'bn': {
+        code: 'bn',
+        label: 'Bengali',
+        nativeLabel: 'বাংলা',
+        flag: '🇮🇳',
+    },
+    'mr': {
+        code: 'mr',
+        label: 'Marathi',
+        nativeLabel: 'मराठी',
+        flag: '🇮🇳',
+    },
+    'gu': {
+        code: 'gu',
+        label: 'Gujarati',
+        nativeLabel: 'ગુજરાતી',
+        flag: '🇮🇳',
+    },
+    'kn': {
+        code: 'kn',
+        label: 'Kannada',
+        nativeLabel: 'ಕನ್ನಡ',
+        flag: '🇮🇳',
+    },
+    'ml': {
+        code: 'ml',
+        label: 'Malayalam',
+        nativeLabel: 'മലയാളം',
+        flag: '🇮🇳',
+    },
+    'pa': {
+        code: 'pa',
+        label: 'Punjabi',
+        nativeLabel: 'ਪੰਜਾਬੀ',
+        flag: '🇮🇳',
+    },
+    'ur': {
+        code: 'ur',
+        label: 'Urdu',
+        nativeLabel: 'اردو',
+        flag: '🇵🇰',
+    },
+    'ru': {
+        code: 'ru',
+        label: 'Russian',
+        nativeLabel: 'Русский',
+        flag: '🇷🇺',
+    },
+    'zh': {
+        code: 'zh',
+        label: 'Chinese',
+        nativeLabel: '中文',
+        flag: '🇨🇳',
+    },
+    'ja': {
+        code: 'ja',
+        label: 'Japanese',
+        nativeLabel: '日本語',
+        flag: '🇯🇵',
+    },
+    'ko': {
+        code: 'ko',
+        label: 'Korean',
+        nativeLabel: '한국어',
+        flag: '🇰🇷',
+    },
+    'pt': {
+        code: 'pt',
+        label: 'Portuguese',
+        nativeLabel: 'Português',
+        flag: '🇧🇷',
+    },
+    'tr': {
+        code: 'tr',
+        label: 'Turkish',
+        nativeLabel: 'Türkçe',
+        flag: '🇹🇷',
+    },
+    'vi': {
+        code: 'vi',
+        label: 'Vietnamese',
+        nativeLabel: 'Tiếng Việt',
+        flag: '🇻🇳',
+    },
+    'th': {
+        code: 'th',
+        label: 'Thai',
+        nativeLabel: 'ไทย',
+        flag: '🇹🇭',
+    },
+    'id': {
+        code: 'id',
+        label: 'Indonesian',
+        nativeLabel: 'Bahasa Indonesia',
+        flag: '🇮🇩',
+    },
+};
+
+const STORAGE_KEY = 'selectedLanguage';
+const DEFAULT_LANGUAGE = 'en';
 
 // Create context
 const LanguageContext = createContext(null);
 
-// Default language
-const DEFAULT_LANGUAGE = 'en';
-
 /**
  * Language Provider Component
- * Wraps the app to provide language context to all children
  */
 export const LanguageProvider = ({ children }) => {
-    // Initialize language from saved preference or browser default
     const [language, setLanguage] = useState(() => {
-        const saved = getSavedLanguage();
+        // Try to get from localStorage
+        const saved = localStorage.getItem(STORAGE_KEY);
         if (saved && SUPPORTED_LANGUAGES[saved]) {
             return saved;
         }
 
-        const browserLang = getBrowserLanguage();
-        if (SUPPORTED_LANGUAGES[browserLang]) {
+        // Try to detect from browser
+        const browserLang = navigator.language?.split('-')[0];
+        if (browserLang && SUPPORTED_LANGUAGES[browserLang]) {
             return browserLang;
         }
 
@@ -41,122 +181,83 @@ export const LanguageProvider = ({ children }) => {
     });
 
     const [isChangingLanguage, setIsChangingLanguage] = useState(false);
-    const [isRTLEnabled, setIsRTLEnabled] = useState(false);
 
-    /**
-     * Update document direction based on language
-     */
-    const updateDocumentDirection = useCallback((lang) => {
-        const rtl = isRTL(lang);
-        setIsRTLEnabled(rtl);
+    // Update document direction for RTL languages
+    useEffect(() => {
+        const isRTL = isRTLLanguage(language);
+        document.documentElement.dir = isRTL ? 'rtl' : 'ltr';
+        document.documentElement.lang = language;
 
-        // Update document direction
-        document.documentElement.dir = rtl ? 'rtl' : 'ltr';
-        document.documentElement.lang = lang;
+        // Add/remove RTL class for custom styling
+        if (isRTL) {
+            document.body.classList.add('rtl');
+        } else {
+            document.body.classList.remove('rtl');
+        }
+    }, [language]);
 
-        // Update body class for CSS targeting
-        document.body.classList.remove('rtl', 'ltr');
-        document.body.classList.add(rtl ? 'rtl' : 'ltr');
-    }, []);
+    // Save language to localStorage
+    useEffect(() => {
+        localStorage.setItem(STORAGE_KEY, language);
+    }, [language]);
 
     /**
      * Change the current language
-     * @param {string} newLanguage - Language code to switch to
      */
     const changeLanguage = useCallback(async (newLanguage) => {
-        const normalized = normalizeLanguageCode(newLanguage);
-
-        if (normalized === language) return;
-
-        if (!SUPPORTED_LANGUAGES[normalized]) {
-            console.warn(`Language "${newLanguage}" is not supported, falling back to "${DEFAULT_LANGUAGE}"`);
+        if (!SUPPORTED_LANGUAGES[newLanguage]) {
+            console.warn(`Unsupported language: ${newLanguage}`);
             return;
         }
 
+        if (newLanguage === language) return;
+
         setIsChangingLanguage(true);
 
-        try {
-            // Save preference
-            saveLanguagePreference(normalized);
+        // Give UI time to show loading state
+        await new Promise(resolve => setTimeout(resolve, 100));
 
-            // Update state
-            setLanguage(normalized);
+        setLanguage(newLanguage);
 
-            // Update document direction
-            updateDocumentDirection(normalized);
-
-            // Optional: Clear translation cache when language changes
-            // Uncomment if you want to clear cache on language change
-            // await clearCache();
-
-            console.log(`🌐 Language changed to: ${SUPPORTED_LANGUAGES[normalized]?.label || normalized}`);
-        } catch (error) {
-            console.error('Error changing language:', error);
-        } finally {
+        // Allow time for translations to update
+        setTimeout(() => {
             setIsChangingLanguage(false);
-        }
-    }, [language, updateDocumentDirection]);
+        }, 500);
+    }, [language]);
 
     /**
-     * Get info about a specific language
-     * @param {string} langCode - Language code
-     * @returns {Object|null}
+     * Get language info
      */
-    const getLanguageInfo = useCallback((langCode) => {
-        const normalized = normalizeLanguageCode(langCode);
-        return SUPPORTED_LANGUAGES[normalized] || null;
+    const getLanguageInfo = useCallback((code) => {
+        return SUPPORTED_LANGUAGES[code] || null;
     }, []);
 
     /**
-     * Check if a specific language is RTL
-     * @param {string} langCode - Language code (optional, uses current if not provided)
-     * @returns {boolean}
+     * Check if a language is RTL
      */
-    const checkIsRTL = useCallback((langCode = language) => {
-        return isRTL(langCode);
+    const isRTL = useCallback(() => {
+        return isRTLLanguage(language);
     }, [language]);
 
-    // Initialize document direction on mount
-    useEffect(() => {
-        updateDocumentDirection(language);
-    }, [language, updateDocumentDirection]);
-
-    // Context value
-    const contextValue = {
-        // Current language state
+    const value = {
         language,
-
-        // All supported languages
         languages: SUPPORTED_LANGUAGES,
-
-        // RTL state
-        isRTL: isRTLEnabled,
-
-        // Loading state
-        isChangingLanguage,
-
-        // Actions
         changeLanguage,
+        isChangingLanguage,
         getLanguageInfo,
-        checkIsRTL,
-
-        // Current language info
-        currentLanguageInfo: SUPPORTED_LANGUAGES[language] || { label: language },
+        isRTL,
+        isEnglish: language === 'en',
     };
 
     return (
-        <LanguageContext.Provider value={contextValue}>
+        <LanguageContext.Provider value={value}>
             {children}
         </LanguageContext.Provider>
     );
 };
 
 /**
- * useLanguage Hook
- * Access language context in any component
- * 
- * @example
- * const { language, changeLanguage, languages, isRTL } = useLanguage();
+ * Hook to use language context
  */
 export const useLanguage = () => {
     const context = useContext(LanguageContext);
