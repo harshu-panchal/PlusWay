@@ -114,7 +114,7 @@ const AdminLayout = () => {
             </div>
             {isSidebarOpen && (
               <span className="text-lg font-bold text-white tracking-tight whitespace-nowrap">
-                WALKER
+                MOBEHUB
               </span>
             )}
           </div>

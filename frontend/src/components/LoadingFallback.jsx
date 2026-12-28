@@ -19,7 +19,7 @@ const LoadingFallback = ({ fullscreen = true }) => {
         <div className="min-h-screen flex flex-col items-center justify-center bg-[#fcfcfc]">
             {/* Logo/Brand */}
             <div className="mb-8">
-                <span className="text-4xl font-black text-primary italic">WALKER</span>
+                <span className="text-4xl font-black text-primary italic">MOBEHUB</span>
             </div>
 
             {/* Spinner */}

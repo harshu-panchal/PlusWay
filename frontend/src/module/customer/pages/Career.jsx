@@ -174,7 +174,7 @@ const Career = () => {
                     <div className="grid md:grid-cols-2 gap-8">
                         <div>
                             <p className="text-gray-600 font-medium mb-4">
-                                At WALKER, we believe our success is built on the talent and
+                                At MOBEHUB, we believe our success is built on the talent and
                                 dedication of our team. We're always looking for passionate
                                 individuals who want to make a difference in the spare parts
                                 industry.

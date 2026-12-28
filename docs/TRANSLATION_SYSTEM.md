@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document provides comprehensive guidance for the **Dynamic Translation System** implemented in the Walker E-commerce project. The system enables real-time translation of all content (static UI text and dynamic API data) using Google Cloud Translate API.
+This document provides comprehensive guidance for the **Dynamic Translation System** implemented in the Mobehub E-commerce project. The system enables real-time translation of all content (static UI text and dynamic API data) using Google Cloud Translate API.
 
 ---
 

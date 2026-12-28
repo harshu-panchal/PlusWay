@@ -19,7 +19,7 @@ const testTexts = [
 const testObject = {
     name: "Premium Wireless Headphones",
     description: "High-quality audio experience with noise cancellation",
-    brand: "Walker Audio",
+    brand: "Mobehub Audio",
     category: "Electronics",
     price: "$199.99",
 };

@@ -43,7 +43,7 @@ const Warranty = () => {
             Warranty Overview
           </h2>
           <p className="text-gray-600 font-medium mb-4">
-            At WALKER, we stand behind the quality of our products. All spare
+            At MOBEHUB, we stand behind the quality of our products. All spare
             parts sold on our platform come with manufacturer warranties that
             protect you against defects in materials and workmanship.
           </p>

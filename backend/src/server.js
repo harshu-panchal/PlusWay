@@ -99,7 +99,7 @@ app.get("/health", (req, res) => {
 });
 
 app.get("/", (req, res) => {
-  res.send("Walker E-Commerce API is running");
+  res.send("Mobehub E-Commerce API is running");
 });
 
 app.use((err, req, res, next) => {

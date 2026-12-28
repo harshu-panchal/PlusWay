@@ -70,7 +70,7 @@ const ExportStatementModal = ({ onClose }) => {
                 t.status,
             ]);
             const sheet = XLSX.utils.aoa_to_sheet([
-                ["WALKER — Wallet statement"],
+                ["MOBEHUB — Wallet statement"],
                 [`Period: ${periodLabel}`],
                 [`Generated: ${new Date().toLocaleString("en-IN")}`],
                 [],

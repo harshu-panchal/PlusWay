@@ -84,7 +84,7 @@ export const updateOrderToDelivered = async (req, res) => {
       try {
         await sendEmail({
           email: order.customer.email,
-          subject: `Your Walker Store Order #${order._id} has been delivered!`,
+          subject: `Your Mobehub Store Order #${order._id} has been delivered!`,
           message: `<h1>Delivery Confirmation</h1><p>Hi ${order.customer.name}, your order has been delivered successfully. Thank you for shopping with us!</p>`,
         });
       } catch (err) {
@@ -128,7 +128,7 @@ export const updateOrderStatus = async (req, res) => {
       try {
         await sendEmail({
           email: order.customer.email,
-          subject: `Update on your Walker Store Order #${order._id}`,
+          subject: `Update on your Mobehub Store Order #${order._id}`,
           message: `<h1>Order Status Update</h1><p>Hi ${order.customer.name}, your order status has been updated to: <b>${updatedOrder.status}</b></p>`,
         });
       } catch (err) {

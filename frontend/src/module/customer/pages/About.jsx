@@ -43,7 +43,7 @@ const About = () => {
             <div className="bg-gradient-to-r from-secondary to-primary text-white py-16 md:py-24">
                 <div className="max-w-7xl mx-auto px-4">
                     <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tight mb-4">
-                        About WALKER
+                        About MOBEHUB
                     </h1>
                     <p className="text-lg md:text-xl text-white/90 max-w-2xl">
                         Your trusted partner for quality spare parts since 2004
@@ -85,7 +85,7 @@ const About = () => {
                         </h2>
                         <div className="space-y-4 text-gray-600 font-medium leading-relaxed">
                             <p>
-                                Founded in 2004 by Elcotek, WALKER has grown from a small spare
+                                Founded in 2004 by Elcotek, MOBEHUB has grown from a small spare
                                 parts shop to one of the most trusted names in the industry.
                                 Our journey began with a simple mission: to provide genuine,
                                 quality spare parts to customers at fair prices.

@@ -1,7 +1,7 @@
 {
-  "name": "walker-ecommerce-backend",
+  "name": "mobehub-ecommerce-backend",
   "version": "1.0.0",
-  "description": "Backend for Walker E-Commerce (PlusWay Architecture)",
+  "description": "Backend for Mobehub E-Commerce (PlusWay Architecture)",
   "main": "src/server.js",
   "type": "module",
   "scripts": {

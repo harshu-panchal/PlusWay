@@ -8,7 +8,7 @@ export const invoiceToken = (orderId) =>
 
 // Seller details printed on the label and the tax invoice. Override via env.
 const seller = () => ({
-  name: process.env.SELLER_NAME || 'Walker Store',
+  name: process.env.SELLER_NAME || 'Mobehub Store',
   address: process.env.SELLER_ADDRESS || '',
   gstin: process.env.SELLER_GSTIN || '',
   pan: process.env.SELLER_PAN || '',
@@ -75,7 +75,7 @@ const generateInvoice = async (order, res, baseUrl = '') => {
   // left column: brand + barcode
   doc.moveTo(rightX, y).lineTo(rightX, y + 232).stroke();
   doc.font('Helvetica').fontSize(11).text('Ordered through', L + 10, y + 10);
-  doc.font('Helvetica-Bold').fontSize(16).text('WALKER', L + 10, y + 28);
+  doc.font('Helvetica-Bold').fontSize(16).text('MOBEHUB', L + 10, y + 28);
   doc.font('Helvetica-Bold').fontSize(9).text('SPARE PARTS', L + 10, y + 46);
   doc.image(awbBarcode, L + 10, y + 70, { width: 140, height: 90 });
   doc.font('Helvetica-Bold').fontSize(8).text(`Order No.\n${orderNo}`, L + 10, y + 170, { width: 150 });

@@ -77,7 +77,7 @@ const Sitemap = () => {
             </h1>
           </div>
           <p className="text-lg text-white/90 max-w-2xl">
-            Browse all pages on walker.in
+            Browse all pages on mobehub.in
           </p>
         </div>
       </div>

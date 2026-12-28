@@ -382,7 +382,7 @@ const Header = () => {
               Replacement Requests
             </Link>
             <span className="hover:text-primary transition-colors cursor-pointer">
-              WALKER Support
+              MOBEHUB Support
             </span>
             <span className="text-gray-300">|</span>
             <LanguageSelector
@@ -399,7 +399,7 @@ const Header = () => {
         {/* Logo */}
         <Link to="/" className="shrink-0">
           <div className="h-8 md:h-12 flex items-center bg-secondary px-3 md:px-4 rounded text-white font-black italic tracking-tighter text-base md:text-xl">
-            WALKER
+            MOBEHUB
           </div>
         </Link>
 
@@ -409,7 +409,7 @@ const Header = () => {
           ref={searchDropdownRef}>
           <input
             type="text"
-            placeholder="Search Walker Store..."
+            placeholder="Search Mobehub Store..."
             className="w-full pl-4 pr-12 py-2 border border-gray-300 rounded focus:outline-none focus:border-primary transition-all text-sm font-medium bg-white"
             value={searchQuery}
             onChange={handleSearchChange}
@@ -550,7 +550,7 @@ const Header = () => {
                     <Link
                       to="/support"
                       className="px-4 py-2.5 hover:bg-gray-50 flex items-center justify-between">
-                      WALKER Support{" "}
+                      MOBEHUB Support{" "}
                       <ChevronDown
                         size={12}
                         className="-rotate-90 text-gray-300"
@@ -638,7 +638,7 @@ const Header = () => {
             to="/"
             onClick={closeMobileMenu}
             className="flex items-center bg-primary px-3 py-1 rounded text-white font-black italic tracking-tighter text-lg">
-            WALKER
+            MOBEHUB
           </Link>
           <button
             type="button"
@@ -700,7 +700,7 @@ const Header = () => {
             <div className="relative">
               <input
                 type="text"
-                placeholder="Search Walker Store..."
+                placeholder="Search Mobehub Store..."
                 className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded focus:outline-none focus:border-primary transition-all text-sm font-medium bg-white"
                 value={searchQuery}
                 onChange={handleSearchChange}
@@ -776,7 +776,7 @@ const Header = () => {
               onClick={closeMobileMenu}
               className="flex items-center justify-between px-4 py-3 text-sm font-bold text-secondary hover:bg-gray-50 transition-colors border-b border-gray-50">
               <span className="flex items-center gap-3">
-                <HelpCircle size={16} className="text-primary" /> WALKER
+                <HelpCircle size={16} className="text-primary" /> MOBEHUB
                 Support
               </span>
               <ChevronRight size={16} className="text-gray-300" />

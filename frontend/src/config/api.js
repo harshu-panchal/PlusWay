@@ -157,8 +157,8 @@ export const API_ENDPOINTS = {
 };
 
 // Clear stale/expired auth tokens automatically on 401 responses
-if (typeof window !== "undefined" && !window.__walkerAuthInterceptorBound) {
-  window.__walkerAuthInterceptorBound = true;
+if (typeof window !== "undefined" && !window.__mobehubAuthInterceptorBound) {
+  window.__mobehubAuthInterceptorBound = true;
   axios.interceptors.response.use(
     (response) => response,
     (error) => {

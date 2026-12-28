@@ -103,7 +103,7 @@ const useOrderPayment = () => {
                 key: rzpOrder.key_id,
                 amount: rzpOrder.amount,
                 currency: rzpOrder.currency,
-                name: "Walker Store",
+                name: "Mobehub Store",
                 description: "Order Payment",
                 order_id: rzpOrder.id,
                 handler: async (response) => {

@@ -251,7 +251,7 @@ const Login = () => {
         </div>
 
         <p className="mt-8 text-center text-xs font-bold text-gray-400 uppercase tracking-widest leading-loose">
-          By continuing, you agree to WALKER's <br />
+          By continuing, you agree to MOBEHUB's <br />
           <Link to="/terms-conditions" className="text-secondary hover:underline">
             Terms of Service
           </Link>{" "}

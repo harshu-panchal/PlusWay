@@ -57,7 +57,7 @@ const AdminLogin = () => {
             <Package size={32} />
           </div>
           <h1 className="text-2xl font-bold text-white tracking-tight">
-            WALKER<span className="text-primary-500">Admin</span>
+            MOBEHUB<span className="text-primary-500">Admin</span>
           </h1>
           <p className="text-gray-500 text-sm mt-2 uppercase tracking-widest font-bold">
             Management Portal
@@ -94,7 +94,7 @@ const AdminLogin = () => {
                   <input
                     type="email"
                     required
-                    placeholder="admin@walker.in"
+                    placeholder="admin@mobehub.in"
                     className="w-full pl-12 pr-4 py-4 bg-[#0F172A] border border-gray-800 rounded-2xl focus:outline-none focus:border-primary-500 text-white transition-all placeholder:text-gray-700"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -161,7 +161,7 @@ const AdminLogin = () => {
         </div>
 
         <p className="mt-8 text-center text-xs font-bold text-gray-600 uppercase tracking-[0.2em]">
-          &copy; 2026 Walker Store • ALL RIGHTS RESERVED
+          &copy; 2026 Mobehub Store • ALL RIGHTS RESERVED
         </p>
       </div>
     </div>

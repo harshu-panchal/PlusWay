@@ -158,7 +158,7 @@ const ProductListing = () => {
                 ) : (
                   <div className="text-center">
                     <span className="text-primary-500 font-black italic text-xl">
-                      WALKER
+                      MOBEHUB
                     </span>
                     <span className="block text-[10px] text-gray-400 uppercase font-bold tracking-widest mt-1">
                       Handset Part
@@ -201,7 +201,7 @@ const ProductListing = () => {
               ) : (
                 <div className="text-center">
                   <span className="text-primary-500 font-black italic text-xl">
-                    WALKER
+                    MOBEHUB
                   </span>
                 </div>
               )}
@@ -214,7 +214,7 @@ const ProductListing = () => {
                 </span>
               </h1>
               <p className="text-xs text-gray-500 font-bold pt-1">
-                Explore all {selectedBrand.name} {deviceType || "products"} available on WALKER
+                Explore all {selectedBrand.name} {deviceType || "products"} available on MOBEHUB
               </p>
             </div>
           </div>

@@ -534,7 +534,7 @@ const ModelManagement = () => {
         uploadEndpoint={API_ENDPOINTS.ADMIN_MODELS_BULK_UPLOAD}
         templateColumns={modelTemplateColumns}
         templateSheetName="Models"
-        templateFileName="WALKER_models_bulk_template.xlsx"
+        templateFileName="MOBEHUB_models_bulk_template.xlsx"
         title="Bulk Upload Models"
         description="Upload multiple phone models at once via Excel spreadsheet"
       />
