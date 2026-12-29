@@ -9,8 +9,7 @@ Before deploying, ensure you have:
 1. **Render Account**: Sign up at [render.com](https://render.com)
 2. **GitHub Repository**: Code pushed to GitHub
 3. **MongoDB Atlas**: Production database URL
-4. **Cloudinary Account**: Cloud name, API key, and secret
-5. **Razorpay Account**: Key ID and secret for payments
+4. **Razorpay Account**: Key ID and secret for payments
 
 ## Deployment Steps
 
@@ -58,9 +57,6 @@ Click **"Advanced"** â†’ **"Add Environment Variable"** and add the followi
 | `JWT_REFRESH_SECRET` | Your secret | Different from JWT_SECRET |
 | `JWT_ACCESS_EXPIRE` | `7d` | Token expiration time |
 | `JWT_REFRESH_EXPIRE` | `7d` | Refresh token expiration |
-| `CLOUDINARY_CLOUD_NAME` | Your cloud name | From Cloudinary dashboard |
-| `CLOUDINARY_API_KEY` | Your API key | From Cloudinary dashboard |
-| `CLOUDINARY_API_SECRET` | Your API secret | From Cloudinary dashboard |
 | `RAZORPAY_KEY_ID` | Your key ID | From Razorpay dashboard |
 | `RAZORPAY_KEY_SECRET` | Your secret | From Razorpay dashboard |
 | `FRONTEND_URL` | `https://your-frontend.vercel.app` | Your deployed frontend URL |
@@ -207,7 +203,7 @@ For production use:
 
 3. **Caching**: Consider adding Redis for session management
 
-4. **CDN**: Cloudinary handles image CDN automatically
+4. **Media Storage**: Uploaded images are stored locally in `backend/uploads` and served at `/uploads`. Use a persistent disk/volume in production.
 
 ## Backup and Recovery
 
@@ -239,7 +235,6 @@ curl -I https://Mobhub-backend.onrender.com/
 **Deployment Checklist**:
 - [ ] Code pushed to GitHub
 - [ ] MongoDB Atlas database created
-- [ ] Cloudinary account configured
 - [ ] Razorpay account setup
 - [ ] Render service created
 - [ ] All environment variables added

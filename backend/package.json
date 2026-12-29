@@ -1,7 +1,7 @@
 {
-  "name": "mobehub-ecommerce-backend",
+  "name": "ozo-ecommerce-backend",
   "version": "1.0.0",
-  "description": "Backend for Mobehub E-Commerce (PlusWay Architecture)",
+  "description": "Backend for Ozo E-Commerce (PlusWay Architecture)",
   "main": "src/server.js",
   "type": "module",
   "scripts": {

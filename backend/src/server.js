@@ -99,7 +99,7 @@ app.get("/health", (req, res) => {
 });
 
 app.get("/", (req, res) => {
-  res.send("Mobehub E-Commerce API is running");
+  res.send("Ozo E-Commerce API is running");
 });
 
 app.use((err, req, res, next) => {

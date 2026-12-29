@@ -109,8 +109,8 @@ async function seedData() {
           images: ["https://placehold.co/400x400?text=Galaxy+S24+Battery"],
         },
         {
-          name: "Mobehub 65W GaN Fast Charger",
-          slug: "mobehub-65w-gan-fast-charger",
+          name: "Ozo 65W GaN Fast Charger",
+          slug: "ozo-65w-gan-fast-charger",
           code: "WLK-GAN-65W",
           price: 1499,
           mrp: 2199,

@@ -9,7 +9,7 @@ import {
 
 const DEFAULTS = {
   general: {
-    siteName: "Mobehub Store",
+    siteName: "Ozo Store",
     siteTagline: "Your trusted mobile spare parts partner",
     siteLogoUrl: "",
   },
@@ -28,7 +28,7 @@ const DEFAULTS = {
     taxPercentage: 0,
   },
   seo: {
-    metaTitle: "Mobehub Store | Genuine Mobile Spare Parts Online",
+    metaTitle: "Ozo Store | Genuine Mobile Spare Parts Online",
     metaDescription: "",
     keywords: "",
     searchIndexing: true,
@@ -195,7 +195,7 @@ const Settings = () => {
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <Field label="Site Name">
-                  <Input section="general" field="siteName" placeholder="Mobehub Store" />
+                  <Input section="general" field="siteName" placeholder="Ozo Store" />
                 </Field>
                 <Field label="Site Tagline">
                   <Input section="general" field="siteTagline" placeholder="Your trusted mobile spare parts partner" />
@@ -284,7 +284,7 @@ const Settings = () => {
           {activeTab === "seo" && (
             <div className="space-y-6">
               <Field label="Meta Title">
-                <Input section="seo" field="metaTitle" placeholder="Mobehub Store | Genuine Mobile Spare Parts Online" />
+                <Input section="seo" field="metaTitle" placeholder="Ozo Store | Genuine Mobile Spare Parts Online" />
               </Field>
               <Field label="Meta Description">
                 <Textarea section="seo" field="metaDescription" placeholder="Buy genuine mobile spare parts at best prices." />

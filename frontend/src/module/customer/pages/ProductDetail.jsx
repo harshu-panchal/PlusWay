@@ -48,7 +48,7 @@ const ProductDetail = () => {
   const [sidebarInfo, setSidebarInfo] = useState({
     needHelp: { title: "Need help?", description: "Call us on 9870162128 to speak to our support & sales specialist." },
     freeShipping: { title: "Free Shipping", description: "All India Free Shipping with Express Delivery" },
-    guarantee: { title: "MOBEHUB Guarantee", description: "100% Refund if you do not get your shipment within time" },
+    guarantee: { title: "OZO Guarantee", description: "100% Refund if you do not get your shipment within time" },
     paymentProtection: { title: "Payment Protection", description: "Secure Payments & Easy Returns" }
   });
   const [quantity, setQuantity] = useState(1);
@@ -667,7 +667,7 @@ const ProductDetail = () => {
               <hr className="border-gray-100" />
               <div>
                 <h4 className="font-black text-secondary text-sm">
-                  {sidebarInfo.guarantee?.title || "MOBEHUB Guarantee"}
+                  {sidebarInfo.guarantee?.title || "OZO Guarantee"}
                 </h4>
                 <p className="text-[10px] text-gray-500 font-bold leading-tight">
                   {sidebarInfo.guarantee?.description || "100% Refund if you do not get your shipment within time"}
@@ -1076,7 +1076,7 @@ const ProductDetail = () => {
                           {rev.adminReply && (
                             <div className="mt-4 bg-gray-50 border-l-4 border-secondary p-3">
                               <p className="text-[10px] font-black text-secondary uppercase mb-1">
-                                Response from MOBEHUB
+                                Response from OZO
                               </p>
                               <p className="text-xs text-gray-600">
                                 {rev.adminReply}

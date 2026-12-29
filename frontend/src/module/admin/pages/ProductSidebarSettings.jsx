@@ -48,7 +48,7 @@ const ProductSidebarSettings = () => {
               const item = settings.productSidebar?.[key];
               const label = key === 'needHelp' ? 'Need Help' :
                             key === 'freeShipping' ? 'Free Shipping' :
-                            key === 'guarantee' ? 'MOBEHUB Guarantee' : 'Payment Protection';
+                            key === 'guarantee' ? 'OZO Guarantee' : 'Payment Protection';
               return (
                 <div key={key} className="p-4 border border-gray-100 rounded-xl bg-gray-50/50">
                   <h4 className="font-bold text-secondary mb-4">{label} Section</h4>

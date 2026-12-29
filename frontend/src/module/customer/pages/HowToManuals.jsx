@@ -12,7 +12,7 @@ const HowToManuals = () => {
             guides: [
                 {
                     title: "How to Create an Account",
-                    description: "Step-by-step guide to register on MOBEHUB",
+                    description: "Step-by-step guide to register on OZO",
                     type: "PDF",
                     videoUrl: "#",
                     pdfUrl: "#",
@@ -170,7 +170,7 @@ const HowToManuals = () => {
                         </h1>
                     </div>
                     <p className="text-lg text-white/90 max-w-2xl">
-                        User guides and tutorials to help you get the most out of MOBEHUB
+                        User guides and tutorials to help you get the most out of OZO
                     </p>
                 </div>
             </div>

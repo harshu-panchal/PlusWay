@@ -90,7 +90,7 @@ const Support = () => {
     },
     {
       category: "payments",
-      question: "What payment methods are supported on MOBEHUB Spare Parts?",
+      question: "What payment methods are supported on OZO Spare Parts?",
       answer:
         "We support all major payment modes: UPI (Google Pay, PhonePe, Paytm, BHIM), Debit & Credit Cards (Visa, Mastercard, RuPay), Net Banking across 50+ Indian banks, and approved wallet balances.",
     },
@@ -196,7 +196,7 @@ const Support = () => {
               <Sparkles className="w-3.5 h-3.5" /> 24/7 Customer Support & Help Hub
             </div>
             <h1 className="text-3xl md:text-5xl font-black tracking-tight text-white uppercase">
-              MOBEHUB Support Center
+              OZO Support Center
             </h1>
             <p className="text-slate-300 mt-3 text-base md:text-lg leading-relaxed">
               Have questions about spare part compatibility, order tracking, returns, or testing protocols? Our team is here to assist you!

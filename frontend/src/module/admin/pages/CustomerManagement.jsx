@@ -178,7 +178,7 @@ const CustomerManagement = () => {
 
       const disposition = response.headers["content-disposition"] || "";
       const fileNameMatch = disposition.match(/filename="?([^";]+)"?/i);
-      const fileName = fileNameMatch?.[1] || "MOBEHUB_customers.xlsx";
+      const fileName = fileNameMatch?.[1] || "OZO_customers.xlsx";
       const url = window.URL.createObjectURL(response.data);
       const link = document.createElement("a");
       link.href = url;

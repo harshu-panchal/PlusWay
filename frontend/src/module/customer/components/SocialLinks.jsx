@@ -10,7 +10,7 @@ const NETWORKS = [
 ];
 
 // Admin-entered URL -> safe absolute http(s) URL, or null.
-// "facebook.com/MOBEHUB" becomes "https://facebook.com/MOBEHUB"; anything
+// "facebook.com/OZO" becomes "https://facebook.com/OZO"; anything
 // that isn't a web address (e.g. "javascript:…") is dropped.
 const toSafeUrl = (value) => {
     const raw = String(value || "").trim();
@@ -50,7 +50,7 @@ const SocialLinks = ({ variant = "dark", className = "" }) => {
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`MOBEHUB on ${link.label}`}
+                        aria-label={`OZO on ${link.label}`}
                         title={link.label}
                         className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all hover:-translate-y-0.5 hover:text-white ${base} ${link.hover}`}>
                         <Icon size={18} />

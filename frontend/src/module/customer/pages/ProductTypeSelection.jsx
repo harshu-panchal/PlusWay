@@ -455,7 +455,7 @@ const ProductTypeSelection = ({ defaultDeviceType }) => {
                                     />
                                 ) : (
                                     <div className="text-center">
-                                        <span className="block font-black text-primary text-xl tracking-tighter italic">MOBEHUB</span>
+                                        <span className="block font-black text-primary text-xl tracking-tighter italic">OZO</span>
                                         <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Handset Part</span>
                                     </div>
                                 )}

@@ -97,7 +97,7 @@ const PrivacyPolicy = () => {
                 Privacy Policy
               </h1>
               <p className="text-slate-300 mt-3 text-base md:text-lg max-w-3xl leading-relaxed">
-                MOBEHUB Spare Parts is dedicated to transparent data handling. Learn how we collect, safeguard, and process your personal information under the Indian Digital Personal Data Protection (DPDP) Act & international standards.
+                OZO Spare Parts is dedicated to transparent data handling. Learn how we collect, safeguard, and process your personal information under the Indian Digital Personal Data Protection (DPDP) Act & international standards.
               </p>
             </div>
 
@@ -247,14 +247,14 @@ const PrivacyPolicy = () => {
 
                 <div className="prose prose-slate max-w-none text-slate-600 text-sm leading-relaxed space-y-4">
                   <p>
-                    Welcome to <strong>MOBEHUB Spare Parts</strong> (accessible via <code>mobehub.in</code> and our customer applications). We act as the Data Fiduciary responsible for protecting your personal information when you browse our spare parts portal, register an account, or complete purchases.
+                    Welcome to <strong>OZO Spare Parts</strong> (accessible via <code>ozo.in</code> and our customer applications). We act as the Data Fiduciary responsible for protecting your personal information when you browse our spare parts portal, register an account, or complete purchases.
                   </p>
                   <p>
                     This Privacy Policy outlines how your personal data is collected, processed, stored, and protected in compliance with the Information Technology Act 2000, IT Rules 2011, and the Digital Personal Data Protection (DPDP) Act of India.
                   </p>
                   <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 text-slate-700 text-xs space-y-2">
                     <p className="font-bold text-slate-900 uppercase">Entity Contact Summary:</p>
-                    <p>• <strong>Brand Name:</strong> MOBEHUB Spare Parts</p>
+                    <p>• <strong>Brand Name:</strong> OZO Spare Parts</p>
                     <p>• <strong>Official Phone Helpline:</strong> +91 9870162128</p>
                     <p>• <strong>Official Email:</strong> mobhub@gmail.com</p>
                     <p>• <strong>Operating Location:</strong> Delhi NCR, India</p>
@@ -302,7 +302,7 @@ const PrivacyPolicy = () => {
                         <li>Device hardware model, browser type & OS version</li>
                         <li>Mobile Push Notification Token (FCM registration token)</li>
                         <li>Session cookies, search keywords, and page visit duration</li>
-                        <li>Referral URL and clickstream history within mobehub.in</li>
+                        <li>Referral URL and clickstream history within ozo.in</li>
                       </ul>
                     </div>
                   </div>
@@ -353,7 +353,7 @@ const PrivacyPolicy = () => {
 
                 <div className="text-sm text-slate-600 space-y-3 leading-relaxed">
                   <p>
-                    By registering on MOBEHUB Spare Parts or making a purchase, you grant us consent to collect and process your personal data in according to this agreement.
+                    By registering on OZO Spare Parts or making a purchase, you grant us consent to collect and process your personal data in according to this agreement.
                   </p>
                   <p>
                     You retain the right to withdraw your consent at any time by writing to <strong>mobhub@gmail.com</strong>. Please note that withdrawing consent may prevent us from dispatching pending orders or providing order status updates.
@@ -374,7 +374,7 @@ const PrivacyPolicy = () => {
 
                 <div className="space-y-4 text-sm text-slate-600">
                   <div className="bg-red-50 border-l-4 border-red-500 p-4 text-xs font-semibold text-red-900 rounded-r-xl">
-                    <strong>Zero Data Sale Guarantee:</strong> MOBEHUB Spare Parts NEVER sells, rents, or trades your personal information or contact list to external advertising agencies or spam aggregators.
+                    <strong>Zero Data Sale Guarantee:</strong> OZO Spare Parts NEVER sells, rents, or trades your personal information or contact list to external advertising agencies or spam aggregators.
                   </div>
 
                   <p>We share data exclusively with trusted service providers essential for platform operations:</p>

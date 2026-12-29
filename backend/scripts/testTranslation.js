@@ -19,7 +19,7 @@ const testTexts = [
 const testObject = {
     name: "Premium Wireless Headphones",
     description: "High-quality audio experience with noise cancellation",
-    brand: "Mobehub Audio",
+    brand: "Ozo Audio",
     category: "Electronics",
     price: "$199.99",
 };

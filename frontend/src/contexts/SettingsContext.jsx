@@ -6,7 +6,7 @@ const SettingsContext = createContext(null);
 
 const DEFAULT_SETTINGS = {
   general: {
-    siteName: "Mobehub Store",
+    siteName: "Ozo Store",
     siteTagline: "Your trusted mobile spare parts & accessories partner",
     siteLogoUrl: "",
   },
@@ -32,15 +32,15 @@ const DEFAULT_SETTINGS = {
     taxPercentage: 0,
   },
   seo: {
-    metaTitle: "Mobehub Store | Genuine Mobile Spare Parts & Accessories Online",
+    metaTitle: "Ozo Store | Genuine Mobile Spare Parts & Accessories Online",
     metaDescription: "Buy genuine mobile spare parts and accessories at best prices.",
-    keywords: "mobile spare parts, lcd screen, battery, mobehub",
+    keywords: "mobile spare parts, lcd screen, battery, ozo",
     searchIndexing: true,
   },
   productSidebar: {
     needHelp: { title: "Need help?", description: "Call us on +91 98701 62128" },
     freeShipping: { title: "Free Shipping", description: "All India Free Shipping with Express Delivery" },
-    guarantee: { title: "Mobehub Guarantee", description: "100% Refund if you do not get your shipment within time" },
+    guarantee: { title: "Ozo Guarantee", description: "100% Refund if you do not get your shipment within time" },
     paymentProtection: { title: "Payment Protection", description: "Secure Payments & Easy Returns" },
   },
 };

@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 const settingSchema = new mongoose.Schema(
   {
     general: {
-      siteName:    { type: String, default: "Mobehub Store" },
+      siteName:    { type: String, default: "Ozo Store" },
       siteTagline: { type: String, default: "Your trusted mobile spare parts & accessories partner" },
       siteLogoUrl: { type: String, default: "" },
     },
@@ -29,9 +29,9 @@ const settingSchema = new mongoose.Schema(
       taxPercentage:          { type: Number, default: 0 },
     },
     seo: {
-      metaTitle:       { type: String, default: "Mobehub Store | Genuine Mobile Spare Parts & Accessories Online" },
+      metaTitle:       { type: String, default: "Ozo Store | Genuine Mobile Spare Parts & Accessories Online" },
       metaDescription: { type: String, default: "Buy genuine mobile spare parts, LCD screens, batteries, and accessories for all major brands at best prices." },
-      keywords:        { type: String, default: "mobile spare parts, lcd screen, battery, iphone parts, samsung parts, mobehub" },
+      keywords:        { type: String, default: "mobile spare parts, lcd screen, battery, iphone parts, samsung parts, ozo" },
       searchIndexing:  { type: Boolean, default: true },
     },
     productSidebar: {
@@ -44,7 +44,7 @@ const settingSchema = new mongoose.Schema(
         description: { type: String, default: "All India Free Shipping with Express Delivery" },
       },
       guarantee: {
-        title:       { type: String, default: "Mobehub Guarantee" },
+        title:       { type: String, default: "Ozo Guarantee" },
         description: { type: String, default: "100% Refund if you do not get your shipment within time" },
       },
       paymentProtection: {

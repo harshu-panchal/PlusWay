@@ -727,7 +727,7 @@ const ProductManagement = () => {
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", "MOBEHUB_products_backup.xlsx");
+      link.setAttribute("download", "OZO_products_backup.xlsx");
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -2191,7 +2191,7 @@ const ProductManagement = () => {
         uploadEndpoint={API_ENDPOINTS.ADMIN_PRODUCTS_BULK_UPLOAD}
         templateColumns={productTemplateColumns}
         templateSheetName="Products"
-        templateFileName="MOBEHUB_products_bulk_template.xlsx"
+        templateFileName="OZO_products_bulk_template.xlsx"
         title="Bulk Upload Products"
         description="Upload multiple products at once via Excel spreadsheet"
       />
@@ -2218,7 +2218,7 @@ const ProductManagement = () => {
           },
         ]}
         templateSheetName="Bulk Price Update"
-        templateFileName="MOBEHUB_bulk_price_update.xlsx"
+        templateFileName="OZO_bulk_price_update.xlsx"
         title="Bulk Update Prices"
         description="One row per product or variant. List its countries in one cell, like: AE, United Arab Emirates, 25, 30 | US, United States, 7, 9. Blank cells keep the current price."
       />
@@ -2264,7 +2264,7 @@ const ProductManagement = () => {
           { header: "status", key: "status", example: "", example2: "" },
         ]}
         templateSheetName="Bulk Update Products"
-        templateFileName="MOBEHUB_bulk_update_products.xlsx"
+        templateFileName="OZO_bulk_update_products.xlsx"
         title="Bulk Update Products"
         description="Update any product information by SKU. Color variants supported via their own SKU."
       />

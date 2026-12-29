@@ -8,7 +8,7 @@ Backend server for Mobhub Multi-Vendor E-commerce platform built with Node.js, E
 - **Product Management**: CRUD operations for products, categories, brands
 - **Order Processing**: Complete order lifecycle management
 - **Payment Integration**: Razorpay payment gateway
-- **Image Storage**: Cloudinary integration for product images
+- **Image Storage**: Local server disk storage (`/uploads`) via Multer
 - **Security**: Helmet, rate limiting, XSS protection, MongoDB sanitization
 - **Analytics**: Sales, revenue, and customer analytics
 - **Delivery Management**: Delivery boy tracking and order assignment
@@ -19,7 +19,7 @@ Backend server for Mobhub Multi-Vendor E-commerce platform built with Node.js, E
 - **Framework**: Express.js
 - **Database**: MongoDB Atlas
 - **Authentication**: JWT (jsonwebtoken)
-- **File Storage**: Cloudinary
+- **File Storage**: Local server disk storage (`/uploads`) via Multer
 - **Payment**: Razorpay
 - **Security**: Helmet, express-rate-limit, xss-clean, express-mongo-sanitize
 
@@ -29,7 +29,6 @@ Backend server for Mobhub Multi-Vendor E-commerce platform built with Node.js, E
 
 - Node.js (v18 or higher)
 - MongoDB Atlas account
-- Cloudinary account
 - Razorpay account
 
 ### Installation
@@ -62,7 +61,6 @@ See `.env.example` for required environment variables:
 
 - `MONGO_URI` - MongoDB connection string
 - `JWT_SECRET` - Secret for signing JWT tokens
-- `CLOUDINARY_*` - Cloudinary configuration
 - `RAZORPAY_*` - Razorpay payment gateway keys
 - `FRONTEND_URL` - Frontend URL for CORS
 

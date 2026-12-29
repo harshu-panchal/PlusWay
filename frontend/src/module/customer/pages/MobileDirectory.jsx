@@ -39,11 +39,11 @@ const MobileDirectory = () => {
                                 </h1>
                             </div>
                             <p className="text-lg text-white/90 mb-8">
-                                Download the MOBEHUB mobile app for the best shopping experience
+                                Download the OZO mobile app for the best shopping experience
                             </p>
                             <div className="flex flex-col sm:flex-row gap-4">
                                 <a
-                                    href="https://play.google.com/store/apps/details?id=com.MOBEHUB.user"
+                                    href="https://play.google.com/store/apps/details?id=com.OZO.user"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="bg-white text-secondary px-8 py-3 rounded font-black uppercase text-sm tracking-widest hover:bg-gray-100 transition-colors text-center"

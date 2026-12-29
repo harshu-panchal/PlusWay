@@ -94,7 +94,7 @@ const TermsConditions = () => {
                 Terms & Conditions
               </h1>
               <p className="text-slate-300 mt-3 text-base md:text-lg max-w-3xl leading-relaxed">
-                Welcome to MOBEHUB Spare Parts. Please read these terms carefully before accessing our website, purchasing mobile/laptop spare parts, or using our technical support.
+                Welcome to OZO Spare Parts. Please read these terms carefully before accessing our website, purchasing mobile/laptop spare parts, or using our technical support.
               </p>
             </div>
 
@@ -215,7 +215,7 @@ const TermsConditions = () => {
 
                 <div className="text-sm text-slate-600 space-y-3 leading-relaxed">
                   <p>
-                    These Terms and Conditions constitute a legally binding agreement between you ("User", "Technician", "Customer") and <strong>MOBEHUB Spare Parts</strong> (operating via <code>mobehub.in</code>).
+                    These Terms and Conditions constitute a legally binding agreement between you ("User", "Technician", "Customer") and <strong>OZO Spare Parts</strong> (operating via <code>ozo.in</code>).
                   </p>
                   <p>
                     By browsing our site, registering an account, or placing an order, you confirm that you have read, understood, and agreed to be bound by these terms. If you do not agree, please discontinue website usage immediately.
@@ -241,7 +241,7 @@ const TermsConditions = () => {
                   <ul className="list-disc pl-5 space-y-1 text-xs text-slate-700 font-medium">
                     <li>You must be at least 18 years of age or accessing under the supervision of a legal guardian.</li>
                     <li>You are responsible for keeping your phone number (+91), OTP credentials, and password confidential.</li>
-                    <li>MOBEHUB reserves the right to suspend accounts engaged in fake orders or fraudulent payment activities.</li>
+                    <li>OZO reserves the right to suspend accounts engaged in fake orders or fraudulent payment activities.</li>
                   </ul>
                 </div>
               </section>
@@ -380,7 +380,7 @@ const TermsConditions = () => {
               <section id="intellectual" className="scroll-mt-28 border-b border-slate-100 pb-8">
                 <h3 className="text-lg font-black text-slate-900 uppercase mb-2">9. Intellectual Property</h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  All logos, brand names, product photographs, and text content on <code>mobehub.in</code> are the intellectual property of MOBEHUB Spare Parts. Brand names (Apple, Samsung, Xiaomi, Realme, Vivo, Oppo, OnePlus) mentioned on product pages are strictly for compatibility identification.
+                  All logos, brand names, product photographs, and text content on <code>ozo.in</code> are the intellectual property of OZO Spare Parts. Brand names (Apple, Samsung, Xiaomi, Realme, Vivo, Oppo, OnePlus) mentioned on product pages are strictly for compatibility identification.
                 </p>
               </section>
 
@@ -395,7 +395,7 @@ const TermsConditions = () => {
               <section id="liability" className="scroll-mt-28 border-b border-slate-100 pb-8">
                 <h3 className="text-lg font-black text-slate-900 uppercase mb-2">11. Limitation of Liability</h3>
                 <p className="text-sm text-slate-600">
-                  To the maximum extent permitted under Indian law, MOBEHUB Spare Parts' maximum financial liability shall not exceed the invoice price paid for the specific item giving rise to the claim.
+                  To the maximum extent permitted under Indian law, OZO Spare Parts' maximum financial liability shall not exceed the invoice price paid for the specific item giving rise to the claim.
                 </p>
               </section>
 
