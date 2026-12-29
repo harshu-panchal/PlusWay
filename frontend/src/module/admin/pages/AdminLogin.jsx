@@ -94,7 +94,7 @@ const AdminLogin = () => {
                   <input
                     type="email"
                     required
-                    placeholder="admin@ozo.in"
+                    placeholder="admin@ozo.mobi"
                     className="w-full pl-12 pr-4 py-4 bg-[#0F172A] border border-gray-800 rounded-2xl focus:outline-none focus:border-primary-500 text-white transition-all placeholder:text-gray-700"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}

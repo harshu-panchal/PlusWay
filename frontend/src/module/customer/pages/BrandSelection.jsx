@@ -158,7 +158,7 @@ const BrandSelection = () => {
             <div className="flex flex-col items-center">
               <div className="h-28 flex items-center justify-center mb-4">
                 <LazyImage
-                  src="https://www.ozo.in/temp/images/search_v3/brand_search.jpg"
+                  src="https://www.ozo.mobi/temp/images/search_v3/brand_search.jpg"
                   alt="Select Brand"
                   className="max-h-full object-contain opacity-80"
                 />
@@ -175,7 +175,7 @@ const BrandSelection = () => {
             <div className="flex flex-col items-center">
               <div className="h-28 flex items-center justify-center mb-4">
                 <LazyImage
-                  src="https://www.ozo.in/temp/images/search_v3/model_search.jpg"
+                  src="https://www.ozo.mobi/temp/images/search_v3/model_search.jpg"
                   alt="Select Model"
                   className="max-h-full object-contain opacity-80"
                 />
@@ -192,7 +192,7 @@ const BrandSelection = () => {
             <div className="flex flex-col items-center">
               <div className="h-28 flex items-center justify-center mb-4">
                 <LazyImage
-                  src="https://www.ozo.in/temp/images/search_v3/part_search.jpg"
+                  src="https://www.ozo.mobi/temp/images/search_v3/part_search.jpg"
                   alt="Select Part"
                   className="max-h-full object-contain opacity-80"
                 />

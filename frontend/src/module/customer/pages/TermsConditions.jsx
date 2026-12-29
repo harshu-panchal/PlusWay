@@ -215,7 +215,7 @@ const TermsConditions = () => {
 
                 <div className="text-sm text-slate-600 space-y-3 leading-relaxed">
                   <p>
-                    These Terms and Conditions constitute a legally binding agreement between you ("User", "Technician", "Customer") and <strong>OZO Spare Parts</strong> (operating via <code>ozo.in</code>).
+                    These Terms and Conditions constitute a legally binding agreement between you ("User", "Technician", "Customer") and <strong>OZO Spare Parts</strong> (operating via <code>ozo.mobi</code>).
                   </p>
                   <p>
                     By browsing our site, registering an account, or placing an order, you confirm that you have read, understood, and agreed to be bound by these terms. If you do not agree, please discontinue website usage immediately.
@@ -380,7 +380,7 @@ const TermsConditions = () => {
               <section id="intellectual" className="scroll-mt-28 border-b border-slate-100 pb-8">
                 <h3 className="text-lg font-black text-slate-900 uppercase mb-2">9. Intellectual Property</h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  All logos, brand names, product photographs, and text content on <code>ozo.in</code> are the intellectual property of OZO Spare Parts. Brand names (Apple, Samsung, Xiaomi, Realme, Vivo, Oppo, OnePlus) mentioned on product pages are strictly for compatibility identification.
+                  All logos, brand names, product photographs, and text content on <code>ozo.mobi</code> are the intellectual property of OZO Spare Parts. Brand names (Apple, Samsung, Xiaomi, Realme, Vivo, Oppo, OnePlus) mentioned on product pages are strictly for compatibility identification.
                 </p>
               </section>
 

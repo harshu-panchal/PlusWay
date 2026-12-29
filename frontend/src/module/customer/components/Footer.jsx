@@ -66,10 +66,10 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* ozo.in */}
+          {/* ozo.mobi */}
           <div>
             <h4 className="font-black text-secondary uppercase tracking-widest text-xs pb-2 border-b-2 border-primary w-fit mb-6">
-              ozo.in
+              ozo.mobi
             </h4>
             <ul className="space-y-3 text-[13px] font-bold text-gray-500">
               <li>
@@ -205,7 +205,7 @@ const Footer = () => {
         {/* Copyright Section */}
         <div className="mt-16 pt-8 border-t border-gray-100 flex flex-col items-center gap-4">
           <p className="text-gray-400 text-[10px] font-black uppercase tracking-[0.2em] text-center">
-            © ozo.in
+            © ozo.mobi
           </p>
           <div className="flex gap-4 opacity-50 grayscale hover:grayscale-0 transition-all duration-500 text-[10px] font-bold text-gray-400">
             VISA | MASTERCARD | UPI | NET BANKING

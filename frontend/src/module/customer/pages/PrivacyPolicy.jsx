@@ -247,7 +247,7 @@ const PrivacyPolicy = () => {
 
                 <div className="prose prose-slate max-w-none text-slate-600 text-sm leading-relaxed space-y-4">
                   <p>
-                    Welcome to <strong>OZO Spare Parts</strong> (accessible via <code>ozo.in</code> and our customer applications). We act as the Data Fiduciary responsible for protecting your personal information when you browse our spare parts portal, register an account, or complete purchases.
+                    Welcome to <strong>OZO Spare Parts</strong> (accessible via <code>ozo.mobi</code> and our customer applications). We act as the Data Fiduciary responsible for protecting your personal information when you browse our spare parts portal, register an account, or complete purchases.
                   </p>
                   <p>
                     This Privacy Policy outlines how your personal data is collected, processed, stored, and protected in compliance with the Information Technology Act 2000, IT Rules 2011, and the Digital Personal Data Protection (DPDP) Act of India.
@@ -302,7 +302,7 @@ const PrivacyPolicy = () => {
                         <li>Device hardware model, browser type & OS version</li>
                         <li>Mobile Push Notification Token (FCM registration token)</li>
                         <li>Session cookies, search keywords, and page visit duration</li>
-                        <li>Referral URL and clickstream history within ozo.in</li>
+                        <li>Referral URL and clickstream history within ozo.mobi</li>
                       </ul>
                     </div>
                   </div>
